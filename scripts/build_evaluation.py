@@ -124,8 +124,8 @@ def tightening_row(id_, site_key, published, unit, sweep_key, what, extra="") ->
         f"{what} after a 100bp funds-rate shock lasting one quarter, in {r['quarter']}: "
         f"{ratio:.2f} times the Board's. Same shock size, unit and expectations as the Board's "
         "run; both figures are the largest response, and the Board's is in quarter 8. The start "
-        f"date ({start} here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and "
-        f"settings this model gives {own[sweep_key][0]:.4f}, "
+        f"date ({start} here, 2020Q1 in the Board's run) and some policy settings differ. On "
+        f"the Board's start date and settings this model gives {own[sweep_key][0]:.4f}, "
         f"{own[sweep_key][0] / published:.2f} times the Board's. {extra}"
         "The benchmark is the same model, so this tests the implementation and the baseline, "
         "not the economics.",
