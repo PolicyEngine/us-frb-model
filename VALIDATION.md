@@ -22,6 +22,11 @@ still from the April 2026 vintage, it says so.
 
 Tests 1–3 run as pytest gates (`tests/test_tracking.py`, `tests/test_shock.py`).
 
+`results/evaluation.json` holds this repository's rows for the evaluation page
+of PolicyEngine Macro: values, benchmarks and conditions, with no verdict.
+`scripts/build_evaluation.py` builds it from committed results, and CI runs it
+with `--check`.
+
 ## Test 1 — tracking invariant (hard gate, but see the caveat)
 
 After `init_trac`, solving the baseline reproduces LONGBASE for all 284

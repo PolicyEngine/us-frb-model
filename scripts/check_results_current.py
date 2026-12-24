@@ -70,7 +70,9 @@ TARGETS: dict[str, tuple[str, list[str], tuple[str, ...]]] = {
 # exactly, so a new results file cannot be added without being put in one.
 COVERED_ELSEWHERE = {
     "benchmark_multipliers.json": "tests/test_benchmarks.py",
+    "cross_validation.json": "tests/test_evaluation.py",
     "episode_2022_tightening.json": "tests/test_benchmarks.py",
+    "evaluation.json": "tests/test_evaluation.py",
     "inflation_transmission.json": "tests/test_inflation_transmission.py",
     "scenario_sweep.json": "tests/test_scenario_sweep.py",
     "site_numbers.json": "tests/test_site_numbers.py",

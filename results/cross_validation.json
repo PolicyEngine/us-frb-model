@@ -1,0 +1,37 @@
+{
+  "window": [
+    "2026Q1",
+    "2030Q4"
+  ],
+  "scenarios": {
+    "monetary": {
+      "reference": "tests/data/vendor_shock_2026q1_2030q4.csv",
+      "variables": 284,
+      "quarters": 20,
+      "max_abs": 1.4e-08,
+      "max_rel": 9.5e-09
+    },
+    "fiscal_egfe": {
+      "reference": "tests/data/vendor_shock_fiscal_egfe_2026q1_2030q4.csv",
+      "variables": 284,
+      "quarters": 20,
+      "max_abs": 9.5e-09,
+      "max_rel": 1.1e-09
+    },
+    "tax_trp": {
+      "reference": "tests/data/vendor_shock_tax_trp_2026q1_2030q4.csv",
+      "variables": 284,
+      "quarters": 20,
+      "max_abs": 2e-08,
+      "max_rel": 1.5e-08
+    },
+    "taylor_noninertial": {
+      "reference": "tests/data/vendor_shock_taylor_noninertial_2026q1_2030q4.csv",
+      "variables": 284,
+      "quarters": 20,
+      "max_abs": 1.9e-08,
+      "max_rel": 1.7e-09
+    }
+  },
+  "tracking_max_abs": 7.3e-12
+}
