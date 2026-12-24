@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "model_id": "frb-us",
+  "generator": "scripts/build_evaluation.py",
+  "data_vintage": "LONGBASE October 2026 (Board data package of 13 October 2026)",
+  "checks": [
+    {
+      "id": "pyfrbus_shocked_path_max_gap",
+      "role": "held_out",
+      "value": 2e-08,
+      "unit": "larger of the absolute (model units) and relative gap",
+      "interval": null,
+      "benchmark": {
+        "kind": "range",
+        "value": null,
+        "low": 0.0,
+        "high": 1e-06,
+        "source": "Federal Reserve Board, pyfrbus 1.0.0, run on the same shocks and data",
+        "locator": "vendor/pyfrbus_package; reference solutions in tests/data/vendor_shock_*.csv",
+        "url": "https://www.federalreserve.gov/econres/us-models-python.htm",
+        "quote": null,
+        "opened": "2026-12-24",
+        "approx": false
+      },
+      "evidence": {
+        "path": "results/cross_validation.json",
+        "test": "tests/test_shock.py::test_cross_validation_vs_pyfrbus"
+      },
+      "note": "Largest gap over 4 shocks (monetary, fiscal_egfe, tax_trp, taylor_noninertial), 284 variables and 20 quarters, 2026Q1 to 2030Q4, VAR expectations. The tolerance is 1e-06, absolute and relative, as already set in tests/test_shock.py. The gap is at solver-tolerance scale and varies between machines. It shows that the Board's equations are solved as the Board solves them. It does not show that the equations are right."
+    },
+    {
+      "id": "tightening_100bp_core_pce",
+      "role": "held_out",
+      "value": -0.0336,
+      "unit": "pp, annualised quarterly rate",
+      "interval": null,
+      "benchmark": {
+        "kind": "point",
+        "value": -0.0345,
+        "low": null,
+        "high": null,
+        "source": "Laforte, J.-P. (2018), Overview of the Changes to the FRB/US Model (2018), FEDS Notes, Board of Governors of the Federal Reserve System, 7 December 2018, doi:10.17016/2380-7172.2306",
+        "locator": "Figure 2 accessible data table (VAR-based expectations), New Version, 2021:Q4",
+        "url": "https://www.federalreserve.gov/econres/notes/feds-notes/overview-of-the-changes-to-the-frb-us-model-2018-accessible-20181207.htm",
+        "quote": "2021:Q4 ... -0.0345",
+        "opened": "2026-12-24",
+        "approx": false
+      },
+      "evidence": {
+        "path": "results/site_numbers.json",
+        "test": "tests/test_site_numbers.py::test_headline_irf_values"
+      },
+      "note": "Lowest core PCE inflation after a 100bp funds-rate shock lasting one quarter, in 2027Q4: 0.97 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q1 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives -0.0330, 0.96 times the Board's. On a four-quarter rate the figure is -0.0341. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
+    },
+    {
+      "id": "tightening_100bp_output_gap",
+      "role": "held_out",
+      "value": -0.5042,
+      "unit": "pp",
+      "interval": null,
+      "benchmark": {
+        "kind": "point",
+        "value": -0.4861,
+        "low": null,
+        "high": null,
+        "source": "Laforte, J.-P. (2018), Overview of the Changes to the FRB/US Model (2018), FEDS Notes, Board of Governors of the Federal Reserve System, 7 December 2018, doi:10.17016/2380-7172.2306",
+        "locator": "Figure 2 accessible data table (VAR-based expectations), New Version, 2021:Q4",
+        "url": "https://www.federalreserve.gov/econres/notes/feds-notes/overview-of-the-changes-to-the-frb-us-model-2018-accessible-20181207.htm",
+        "quote": "2021:Q4 ... -0.4861",
+        "opened": "2026-12-24",
+        "approx": false
+      },
+      "evidence": {
+        "path": "results/site_numbers.json",
+        "test": "tests/test_site_numbers.py::test_headline_irf_values"
+      },
+      "note": "Lowest output gap after a 100bp funds-rate shock lasting one quarter, in 2027Q3: 1.04 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q1 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives -0.4710, 0.97 times the Board's. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
+    },
+    {
+      "id": "tightening_100bp_unemployment",
+      "role": "held_out",
+      "value": 0.2758,
+      "unit": "pp",
+      "interval": null,
+      "benchmark": {
+        "kind": "point",
+        "value": 0.2189,
+        "low": null,
+        "high": null,
+        "source": "Laforte, J.-P. (2018), Overview of the Changes to the FRB/US Model (2018), FEDS Notes, Board of Governors of the Federal Reserve System, 7 December 2018, doi:10.17016/2380-7172.2306",
+        "locator": "Figure 2 accessible data table (VAR-based expectations), New Version, 2021:Q4",
+        "url": "https://www.federalreserve.gov/econres/notes/feds-notes/overview-of-the-changes-to-the-frb-us-model-2018-accessible-20181207.htm",
+        "quote": "2021:Q4 ... 0.2189",
+        "opened": "2026-12-24",
+        "approx": false
+      },
+      "evidence": {
+        "path": "results/site_numbers.json",
+        "test": "tests/test_site_numbers.py::test_headline_irf_values"
+      },
+      "note": "Highest unemployment rate after a 100bp funds-rate shock lasting one quarter, in 2028Q1: 1.26 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q1 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives 0.2283, 1.04 times the Board's. The unemployment response depends on the start date (VALIDATION.md). The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
+    },
+    {
+      "id": "purchases_multiplier_ramey",
+      "role": "held_out",
+      "value": 0.7465,
+      "unit": "dollars of real GDP per dollar of purchases",
+      "interval": null,
+      "benchmark": {
+        "kind": "range",
+        "value": null,
+        "low": 0.6,
+        "high": 1.0,
+        "source": "Ramey, V. A. (2019), Ten Years after the Financial Crisis: What Have We Learned from the Renaissance in Fiscal Research?, Journal of Economic Perspectives 33(2), 89-114, doi:10.1257/jep.33.2.89",
+        "locator": "Abstract",
+        "url": "https://www.aeaweb.org/articles?id=10.1257/jep.33.2.89",
+        "quote": "0.6 to 1 for spending multipliers",
+        "opened": "2026-12-24",
+        "approx": false
+      },
+      "evidence": {
+        "path": "results/benchmark_multipliers.json",
+        "test": "tests/test_benchmarks.py::test_committed_benchmark_grid_is_current"
+      },
+      "note": "Mean change in real GDP over year 1 divided by the mean change in federal purchases, for purchases raised by 1% of GDP for 8 quarters, with the inertial Taylor rule and the surplus-ratio tax rule. The multiplier falls with the size of the rise: 0.82 for 0.1% of GDP. Ramey's abstract gives one range, with no horizon, financing or monetary regime, so the match on those is loose. Only the abstract was opened."
+    },
+    {
+      "id": "purchases_multiplier_cbo",
+      "role": "held_out",
+      "value": 1.0373,
+      "unit": "dollars of real GDP per dollar of purchases",
+      "interval": null,
+      "benchmark": {
+        "kind": "range",
+        "value": null,
+        "low": 0.5,
+        "high": 2.5,
+        "source": "Congressional Budget Office (2015), Estimated Impact of the American Recovery and Reinvestment Act on Employment and Economic Output in 2014, February 2015",
+        "locator": "Table 3, pp. 6-7, as transcribed in docs/benchmarks.md on 6 November 2026",
+        "url": "https://www.cbo.gov/publication/49958",
+        "quote": null,
+        "opened": null,
+        "approx": true
+      },
+      "evidence": {
+        "path": "results/benchmark_multipliers.json",
+        "test": "tests/test_benchmarks.py::test_committed_benchmark_grid_is_current"
+      },
+      "note": "The report could not be opened on 24 December 2026 (cbo.gov returned HTTP 403), so the range is this repository's earlier transcription and gets no verdict. CBO's range is for an economy at the zero lower bound, where the Federal Reserve does not tighten, and is cumulative over several quarters. The matching run holds the funds rate on its baseline path and adds no offsetting tax rise. Year 2 of an 8-quarter rise is the closest match, because the response to sustained purchases sums the effects of the earlier quarters. With the tax rule on, the figure is 0.93. With the Taylor rule and the tax rule it is 0.66, but that is a different monetary regime."
+    },
+    {
+      "id": "tracking_invariant",
+      "role": "by_construction",
+      "value": 7.3e-12,
+      "unit": "largest absolute gap, model units",
+      "interval": null,
+      "benchmark": {
+        "kind": "none",
+        "value": null,
+        "low": null,
+        "high": null,
+        "source": null,
+        "locator": null,
+        "url": null,
+        "quote": null,
+        "opened": null,
+        "approx": false
+      },
+      "evidence": {
+        "path": "results/cross_validation.json",
+        "test": "tests/test_tracking.py::test_tracking_invariant"
+      },
+      "note": "Add-factors are set so that the unshocked model returns its input data. The same check passes on scrambled data, so this is a software check and is not validation."
+    },
+    {
+      "id": "board_baseline_core_pce_miss",
+      "role": "internal_check",
+      "value": -1.652,
+      "unit": "pp, annualised quarterly rate, baseline minus outturn",
+      "interval": null,
+      "benchmark": {
+        "kind": "none",
+        "value": null,
+        "low": null,
+        "high": null,
+        "source": "FRED PCEPILFE, snapshot of 4 August 2026",
+        "locator": "backtests/longbase_2026-04_vs_outturns.json",
+        "url": "https://fred.stlouisfed.org/series/PCEPILFE",
+        "quote": null,
+        "opened": null,
+        "approx": false
+      },
+      "evidence": {
+        "path": "backtests/longbase_2026-04_vs_outturns.json",
+        "test": "tests/test_backtest.py::test_frozen_april_record_core_pce_rows"
+      },
+      "note": "2026Q1: the Board's April 2026 baseline had 2.77% and the outturn, on August 2026 data, was 4.42%. The 2026Q2 gap was -0.65pp. The baseline is the Board's published path and no equation of this model was solved, so this is not a forecast error of the model."
+    }
+  ]
+}

@@ -1,0 +1,309 @@
+"""Build results/evaluation.json, this repository's rows for the Macro evaluation page.
+
+Values are read from committed results; nothing is solved here. The check ids
+and roles are fixed by evaluation/registry.json in PolicyEngine/macro, which
+also holds the pass rules and works out the verdicts. This file therefore
+states values, benchmarks and conditions, and no verdict.
+
+    uv run python scripts/build_evaluation.py           # write the file
+    uv run python scripts/build_evaluation.py --check   # fail if it is stale
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+RESULTS = REPO / "results"
+OUT = RESULTS / "evaluation.json"
+APRIL_RECORD = "backtests/longbase_2026-04_vs_outturns.json"
+OPENED = "2026-12-24"
+
+LAFORTE = {
+    "source": "Laforte, J.-P. (2018), Overview of the Changes to the FRB/US Model (2018), "
+    "FEDS Notes, Board of Governors of the Federal Reserve System, 7 December 2018, "
+    "doi:10.17016/2380-7172.2306",
+    "url": "https://www.federalreserve.gov/econres/notes/feds-notes/"
+    "overview-of-the-changes-to-the-frb-us-model-2018-accessible-20181207.htm",
+}
+
+
+def load(path: str):
+    return json.loads((REPO / path).read_text())
+
+
+def vendor_tolerance() -> float:
+    """The gate in tests/test_shock.py, read from its source so it cannot diverge."""
+    found = {}
+    for node in ast.parse((REPO / "tests" / "test_shock.py").read_text()).body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            name = node.targets[0].id
+            if name in ("CROSSVAL_ABS_TOL", "CROSSVAL_REL_TOL"):
+                found[name] = ast.literal_eval(node.value)
+    if len(found) != 2 or len(set(found.values())) != 1:
+        raise ValueError(f"expected one common vendor tolerance, found {found}")
+    return found["CROSSVAL_ABS_TOL"]
+
+
+def benchmark(kind="none", value=None, low=None, high=None, **source) -> dict:
+    out = {"kind": kind, "value": value, "low": low, "high": high}
+    for k in ("source", "locator", "url", "quote", "opened"):
+        out[k] = source.get(k)
+    out["approx"] = source.get("approx", False)
+    return out
+
+
+def row(id_, role, value, unit, bench, path, test, note) -> dict:
+    return {
+        "id": id_,
+        "role": role,
+        "value": value,
+        "unit": unit,
+        "interval": None,
+        "benchmark": bench,
+        "evidence": {"path": path, "test": test},
+        "note": note,
+    }
+
+
+def pyfrbus_row() -> dict:
+    record = load("results/cross_validation.json")
+    runs = record["scenarios"]
+    worst = max(max(r["max_abs"], r["max_rel"]) for r in runs.values())
+    tol = vendor_tolerance()
+    first, last = record["window"]
+    return row(
+        "pyfrbus_shocked_path_max_gap",
+        "held_out",
+        worst,
+        "larger of the absolute (model units) and relative gap",
+        benchmark(
+            "range",
+            low=0.0,
+            high=tol,
+            source="Federal Reserve Board, pyfrbus 1.0.0, run on the same shocks and data",
+            locator="vendor/pyfrbus_package; reference solutions in tests/data/vendor_shock_*.csv",
+            url="https://www.federalreserve.gov/econres/us-models-python.htm",
+            opened=OPENED,
+        ),
+        "results/cross_validation.json",
+        "tests/test_shock.py::test_cross_validation_vs_pyfrbus",
+        f"Largest gap over {len(runs)} shocks ({', '.join(runs)}), 284 variables and 20 quarters, "
+        f"{first} to {last}, VAR expectations. The tolerance is {tol:.0e}, absolute and relative, "
+        "as already set in tests/test_shock.py. The gap is at solver-tolerance scale and varies "
+        "between machines. It shows that the Board's equations are solved as the Board solves "
+        "them. It does not show that the equations are right.",
+    )
+
+
+def tightening_row(id_, site_key, published, unit, sweep_key, what, extra="") -> dict:
+    site = load("results/site_numbers.json")
+    own = load("results/inflation_transmission.json")["ping_sweep_fed_pings_settings"]["2020Q1"]
+    r = site[site_key]
+    start = load("results/cross_validation.json")["window"][0]
+    ratio = r["value"] / published
+    return row(
+        id_,
+        "held_out",
+        r["value"],
+        unit,
+        benchmark(
+            "point",
+            value=published,
+            locator="Figure 2 accessible data table (VAR-based expectations), New Version, 2021:Q4",
+            quote=f"2021:Q4 ... {published:.4f}",
+            opened=OPENED,
+            **LAFORTE,
+        ),
+        "results/site_numbers.json",
+        "tests/test_site_numbers.py::test_headline_irf_values",
+        f"{what} after a 100bp funds-rate shock lasting one quarter, in {r['quarter']}: "
+        f"{ratio:.2f} times the Board's. Same shock size, unit and expectations as the Board's "
+        "run; both figures are the largest response, and the Board's is in quarter 8. The start "
+        f"date ({start} here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and "
+        f"settings this model gives {own[sweep_key][0]:.4f}, "
+        f"{own[sweep_key][0] / published:.2f} times the Board's. {extra}"
+        "The benchmark is the same model, so this tests the implementation and the baseline, "
+        "not the economics.",
+    )
+
+
+def multiplier(monetary: str, fiscal: str) -> dict:
+    grid = load("results/benchmark_multipliers.json")
+    (cell,) = [
+        r
+        for r in grid
+        if (r["instrument"], r["monetary"], r["fiscal"]) == ("purchases", monetary, fiscal)
+    ]
+    return cell["multiplier"]
+
+
+def small_shock_multiplier() -> float:
+    runs = load("results/scenario_sweep.json")
+    return runs["runs"]["purchases"]["purchases_+0.1pct_gdp"]["multiplier"]["1"]
+
+
+def ramey_row() -> dict:
+    m = multiplier("taylor", "srp")
+    return row(
+        "purchases_multiplier_ramey",
+        "held_out",
+        round(m["1"], 4),
+        "dollars of real GDP per dollar of purchases",
+        benchmark(
+            "range",
+            low=0.6,
+            high=1.0,
+            source="Ramey, V. A. (2019), Ten Years after the Financial Crisis: What Have We "
+            "Learned from the Renaissance in Fiscal Research?, Journal of Economic Perspectives "
+            "33(2), 89-114, doi:10.1257/jep.33.2.89",
+            locator="Abstract",
+            url="https://www.aeaweb.org/articles?id=10.1257/jep.33.2.89",
+            quote="0.6 to 1 for spending multipliers",
+            opened=OPENED,
+        ),
+        "results/benchmark_multipliers.json",
+        "tests/test_benchmarks.py::test_committed_benchmark_grid_is_current",
+        "Mean change in real GDP over year 1 divided by the mean change in federal purchases, "
+        "for purchases raised by 1% of GDP for 8 quarters, with the inertial Taylor rule and the "
+        "surplus-ratio tax rule. The multiplier falls with the size of the rise: "
+        f"{small_shock_multiplier():.2f} for 0.1% of GDP. Ramey's abstract gives one "
+        "range, with no horizon, financing or monetary regime, so the match on those is loose. "
+        "Only the abstract was opened.",
+    )
+
+
+def cbo_row() -> dict:
+    exog, srp = multiplier("peg", "exog"), multiplier("peg", "srp")
+    taylor = multiplier("taylor", "srp")
+    return row(
+        "purchases_multiplier_cbo",
+        "held_out",
+        round(exog["2"], 4),
+        "dollars of real GDP per dollar of purchases",
+        benchmark(
+            "range",
+            low=0.5,
+            high=2.5,
+            source="Congressional Budget Office (2015), Estimated Impact of the American Recovery "
+            "and Reinvestment Act on Employment and Economic Output in 2014, February 2015",
+            locator="Table 3, pp. 6-7, as transcribed in docs/benchmarks.md on 6 November 2026",
+            url="https://www.cbo.gov/publication/49958",
+            approx=True,
+        ),
+        "results/benchmark_multipliers.json",
+        "tests/test_benchmarks.py::test_committed_benchmark_grid_is_current",
+        "The report could not be opened on 24 December 2026 (cbo.gov returned HTTP 403), so the "
+        "range is this repository's earlier transcription and gets no verdict. CBO's range is "
+        "for an economy at the zero lower bound, where the Federal Reserve does not tighten, and "
+        "is cumulative over several quarters. The matching run holds the funds rate on its "
+        "baseline path and adds no offsetting tax rise. Year 2 of an 8-quarter rise is the "
+        "closest match, because the response to sustained purchases sums the effects of the "
+        "earlier quarters. With the tax rule on, the "
+        f"figure is {srp['2']:.2f}. With the Taylor rule and the tax rule it is "
+        f"{taylor['2']:.2f}, but that is a different monetary regime.",
+    )
+
+
+def tracking_row() -> dict:
+    return row(
+        "tracking_invariant",
+        "by_construction",
+        load("results/cross_validation.json")["tracking_max_abs"],
+        "largest absolute gap, model units",
+        benchmark(),
+        "results/cross_validation.json",
+        "tests/test_tracking.py::test_tracking_invariant",
+        "Add-factors are set so that the unshocked model returns its input data. The same check "
+        "passes on scrambled data, so this is a software check and is not validation.",
+    )
+
+
+def april_row() -> dict:
+    core = {r["quarter"]: r for r in load(APRIL_RECORD)["rows"] if r["fred_id"] == "PCEPILFE"}
+    q1, q2 = core["2026Q1"], core["2026Q2"]
+    return row(
+        "board_baseline_core_pce_miss",
+        "internal_check",
+        q1["error"],
+        "pp, annualised quarterly rate, baseline minus outturn",
+        benchmark(
+            source="FRED PCEPILFE, snapshot of 4 August 2026",
+            locator=APRIL_RECORD,
+            url="https://fred.stlouisfed.org/series/PCEPILFE",
+        ),
+        APRIL_RECORD,
+        "tests/test_backtest.py::test_frozen_april_record_core_pce_rows",
+        f"2026Q1: the Board's April 2026 baseline had {q1['longbase']:.2f}% and the outturn, on "
+        f"August 2026 data, was {q1['outturn']:.2f}%. The 2026Q2 gap was {q2['error']:.2f}pp. "
+        "The baseline is the Board's published path and no equation of this model was solved, "
+        "so this is not a forecast error of the model.",
+    )
+
+
+def build() -> dict:
+    checks = [
+        pyfrbus_row(),
+        tightening_row(
+            "tightening_100bp_core_pce",
+            "picxfe_trough",
+            -0.0345,
+            "pp, annualised quarterly rate",
+            "picxfe_trough",
+            "Lowest core PCE inflation",
+            f"On a four-quarter rate the figure is "
+            f"{load('results/site_numbers.json')['core_pce_4q_trough']['value']:.4f}. ",
+        ),
+        tightening_row(
+            "tightening_100bp_output_gap",
+            "xgap2_trough",
+            -0.4861,
+            "pp",
+            "xgap2_trough",
+            "Lowest output gap",
+        ),
+        tightening_row(
+            "tightening_100bp_unemployment",
+            "lur_peak",
+            0.2189,
+            "pp",
+            "lur_peak",
+            "Highest unemployment rate",
+            "The unemployment response depends on the start date (VALIDATION.md). ",
+        ),
+        ramey_row(),
+        cbo_row(),
+        tracking_row(),
+        april_row(),
+    ]
+    return {
+        "schema": 1,
+        "model_id": "frb-us",
+        "generator": "scripts/build_evaluation.py",
+        "data_vintage": "LONGBASE October 2026 (Board data package of 13 October 2026)",
+        "checks": checks,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--check", action="store_true", help="compare with the committed file")
+    args = p.parse_args(argv)
+    text = json.dumps(build(), indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    if args.check:
+        if not OUT.exists() or OUT.read_text() != text:
+            print(f"STALE {OUT.name}: run scripts/build_evaluation.py")
+            return 1
+        print(f"current {OUT.name}")
+        return 0
+    OUT.write_text(text)
+    print(f"wrote {OUT.name}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
