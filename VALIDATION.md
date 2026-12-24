@@ -114,8 +114,8 @@ Key outputs:
 Worst variables: in absolute terms the wage-level series (wpsn 1.0e-8, wps
 7.1e-9, levels of order 1e2–1e4); in relative terms near-zero gap terms (xgap
 2.4e-10, xgap2 2.4e-10, zgapc2 9.2e-11). These reflect the two solvers'
-respective step tolerances, not a semantic difference. (On the 2026Q1 window the monetary case gave 1.4e-8 abs / 9.5e-9 rel. On the April 2026
-vintage it gave 6.0e-9 abs / 4.9e-8 rel, worst zgap05. With the vendor at its default looser tolerances (`scipy.optimize.root`,
+respective step tolerances, not a semantic difference. (On the 2026Q1 window
+the monetary case gave 1.4e-8 abs / 9.5e-9 rel. On the April 2026 vintage it gave 6.0e-9 abs / 4.9e-8 rel, worst zgap05. With the vendor at its default looser tolerances (`scipy.optimize.root`,
 xtol 1e-6), the max abs difference is ~1.7e-5, again concentrated in zgap05.)
 
 ### Test 2a — additional like-for-like scenario gates

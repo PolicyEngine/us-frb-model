@@ -202,8 +202,8 @@ def test_levels_the_units_are_read_against(baselines):
 def test_purchases_impulse_and_impact_multiplier(model, baselines):
     """+0.01 on ``egfe_aerr`` is 0.0452% of GDP, and GDP rises 0.825 per dollar.
 
-    The Macro site quoted 0.046% and 0.81 (PolicyEngine/macro#293). Dividing the
-    rounded GDP response 0.0373% by 0.046% is what gives 0.81. Both sides are
+    The Macro site quoted 0.046% and 0.81 (PolicyEngine/macro#293). The
+    rounded GDP response 0.0373% divided by 0.046% equals 0.81. Both sides are
     real (chained 2012 dollars), in the shocked quarter, against the baseline.
     """
     base = baselines["monetary"]
