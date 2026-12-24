@@ -78,7 +78,8 @@ exact inverses, which would catch a real regression in the add-factor
 machinery — but it carries **zero economic information**. The substantive
 evidence in this document is Test 2 (agreement with the Fed's own pyfrbus on
 *shocked* paths, where add-factors are frozen and the solver does real work)
-and Test 4 (multipliers against published ranges). Reproduce the table above
+and Test 4 (multipliers held inside this repo's regression bands; the
+published comparison is in `docs/benchmarks.md`). Reproduce the table above
 with `pytest tests/test_tracking.py`.
 
 ## Test 2 — cross-validation against vendor pyfrbus
@@ -545,17 +546,21 @@ The bands gate on economics, not on reproducing the exact decimals (bit-level
 reproduction is Tests 1–2).
 
 **The two purchases bands are not Coenen et al.'s ranges.** Earlier versions of
-this table gave that paper as their source. In its Fig. 25 the FRB-US line is
+this table gave that paper as their source. They were set on 4 August 2026 (#7),
+when our values were already known, and each band contains its value. That commit
+gives 0.72 for year 1. For the pegged year 2 it gives 0.90 in this file and 0.99,
+a stale figure, in the test. They are regression bands. In the paper's Fig. 25 the FRB-US line is
 about 0.95 in year 1 and 0.8 in year 2 with no accommodation, and about 1.05 and
 1.25 with two years of accommodation (chart readings, ±0.1). Our values are
 below that line, by about 0.2 in year 1 and 0.3 in the pegged year 2, and 1.25
 is above the 0.8–1.2 band. All six US models in that pegged year-2 cell are at
-about 1.3 or higher. The settings also differ: the paper stabilises debt by cutting
+about 1.25 or higher. The settings also differ: the paper stabilises debt by cutting
 transfers after the stimulus, while our surplus rule raises taxes during it. Our
 peg lasts longer than two years, and the paper used the 2009–10 FRB-US. Passing
 these two gates means the result has not moved. It does not show agreement with
 the paper. The ranges that come from a published table are CBO's, in
-`tests/test_benchmarks.py`.
+`tests/test_benchmarks.py` (transcribed 6 November 2026; not re-checked on
+25 December).
 
 #### What a dollar of purchases means here
 

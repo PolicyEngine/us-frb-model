@@ -123,7 +123,7 @@ def test_the_gdp_deflator_basis_changes_no_reading(grid):
         m: grid[("purchases", m, "srp")]["multiplier_per_gdp_deflator_dollar"] for m in bm.MONETARY
     }
     assert [srp["taylor"][n] for n in (1, 2)] == pytest.approx([0.770, 0.683], abs=1e-3)
-    assert [srp["peg"][n] for n in (1, 2)] == pytest.approx([0.816, 0.955], abs=1e-3)
+    assert [srp["peg"][n] for n in (1, 2)] == pytest.approx([0.816, 0.954], abs=1e-3)
 
 
 def test_episode_signs(episode):

@@ -62,8 +62,9 @@ DECIMALS = 6
 # tests/test_inflation_transmission.py).
 LAFORTE_2018 = {"xgap2": -0.4861, "picxfe": -0.0345, "lur": 0.2189}
 
-# Published bands the repo gates on (tests/test_multipliers.py,
-# tests/test_benchmarks.py; sources and conversions in docs/benchmarks.md).
+# Bands the repo gates on, published or its own as each label says
+# (tests/test_multipliers.py, tests/test_benchmarks.py; sources and conversions in
+# docs/benchmarks.md).
 BANDS = {
     "purchases_y1": (
         0.7,

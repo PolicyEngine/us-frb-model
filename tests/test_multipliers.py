@@ -1,12 +1,12 @@
-"""Test 4: fiscal multipliers gated against published ranges (slow suite).
+"""Test 4: fiscal multipliers held inside this repo's regression bands (slow suite).
 
 The published claims for this implementation's fiscal multipliers (government
 purchases 0.72 in year 1 under the inertial Taylor rule, 0.90 in year 2 with
 the funds rate pegged, tax cut 0.22 in year 1 / 0.32 in year 2) were validated
 once when first computed but never gated. These tests recompute the
 year-1 and year-2 multipliers from the model's standard runs and assert they stay
-inside ranges drawn from the published literature, so a regression in the
-fiscal block can no longer pass CI silently.
+inside this repo's regression bands (the published comparison is in
+docs/benchmarks.md), so a regression in the fiscal block can no longer pass CI silently.
 
 Recomputed 2026-08 on the full purchases grid (both rules x both horizons;
 April 2026 LONGBASE -- on the October 2026 vintage from 2026Q3 Taylor is
@@ -145,8 +145,9 @@ def tax_multipliers(longbase):
 def test_purchases_multiplier_year1_taylor_rule(purchases_multipliers):
     """Year-1 purchases multiplier under the inertial Taylor rule.
 
-    Published value for this implementation: 0.72. Band 0.7-1.0; sources
-    and exact page references in docs/benchmarks.md:
+    Published value for this implementation: 0.72. Band 0.7-1.0 is this
+    repo's regression band, not a published range. For comparison, with exact
+    page references in docs/benchmarks.md:
       * Coenen et al. (IMF WP/10/73; AEJ: Macro 2012), Fig. 25 (WP p. 53),
         two years of government consumption, no monetary accommodation: the
         six US models' year-1 responses run from approx. 0.7 (QUEST) to 1.1

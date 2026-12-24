@@ -90,7 +90,7 @@ install (no repo checkout), use `frbus.data.default_model_path()` and
 `scripts/site_responses.py`) has the quarter-by-quarter funds rate, real GDP,
 unemployment, output gap and core PCE responses for the 100bp monetary,
 purchases, transfers and tax experiments, plus a scorecard of every headline
-against its published band. `tests/test_site_responses.py` keeps it in step
+against its band, which is published or this repo's own as labelled. `tests/test_site_responses.py` keeps it in step
 with the model and the other results files.
 
 See `VALIDATION.md` for full tables. Summary, in order of how much each one
@@ -109,7 +109,8 @@ actually tells you:
   implementation's own noise floor.
 - **Fiscal multipliers.** Purchases and tax cuts lie inside the gates in
   `VALIDATION.md` Test 4, and purchases lie inside CBO's converted ranges
-  (`docs/benchmarks.md`): purchases 0.74 in year 1 under the
+  (`docs/benchmarks.md`; CBO's figures were transcribed on 6 November 2026 and
+  not re-checked on 25 December): purchases 0.74 in year 1 under the
   inertial Taylor rule and 0.93 in year 2 with the funds rate pegged; tax cuts
   0.22 in year 1. The rule × horizon grid is ordered as theory requires.
   **The 0.74 is for a 1%-of-GDP rise and is size-dependent:** the same model
