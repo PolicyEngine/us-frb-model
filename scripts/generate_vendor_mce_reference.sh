@@ -2,7 +2,7 @@
 # Generate a vendor reference for the MCE (model-consistent expectations)
 # solve by running the Board's own pyfrbus (vendor/pyfrbus_package) with
 # Frbus(model.xml, mce=MCE) on the standard 100bp monetary shock of
-# scripts/scenarios.py over 2026Q1-2030Q4, Newton at xtol=1e-8.
+# scripts/scenarios.py over its 20-quarter window, Newton at xtol=1e-8.
 #
 # The vendor copy is patched exactly as in scripts/generate_vendor_reference.sh
 # (that file documents the four patches); vendor/ itself is never modified.
@@ -16,9 +16,9 @@
 #   Newton steps crawl at ~1.3e-8 and it raises after 50 iterations; with
 #   MAXITER=2000 it converged at xtol=1e-8 in ~50s on one CI runner (stacked
 #   residual 2.4e-10) but took over 5 minutes on another, so getting under
-#   1e-8 depends on the hardware. The committed wp reference uses 1e-8 / 2000;
-#   stopping at 3e-8 (3s) or 1e-7 moves it by < 1e-8, so CI regenerates wp at
-#   3e-8.
+#   1e-8 depends on the hardware. On the 2026Q1 window stopping at 3e-8 (3s) or
+#   1e-7 moved it by < 1e-8, so CI and the committed 2026Q3 wp reference use
+#   3e-8 / 2000.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$1"

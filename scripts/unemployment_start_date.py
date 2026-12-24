@@ -1,0 +1,173 @@
+"""Why does the unemployment response to a 100bp shock depend on the start date?
+
+The peak is 1.04 times Laforte (2018) from 2020Q1 and 1.28 times from 2026Q3,
+while the output-gap response hardly moves. Unemployment is an identity in
+model.xml, ``lur = 100*(1 - leh/lf)`` with ``leh = lep + leg + leo``:
+
+* ``lep``  business-sector employment
+* ``leg``  government employment
+* ``leo``  a residual: household-survey employment less business and
+  government employment
+* ``lf``   the labour force
+
+In its equation ``leo`` RISES when the output gap falls
+(``log(leo) = ... - 0.0164*xgap2(-1)``, with own lag 0.757), so it offsets part
+of the fall in ``lep``. The offset in percentage points of unemployment is the
+percentage rise in ``leo`` times its share of the labour force, and that share
+is baseline data. This script
+
+1. splits the unemployment peak into the four parts for each start date;
+2. re-runs 2026Q3 with the ``leo`` share of the 2020Q1 run, and 2020Q1 with the
+   share of the 2026Q3 run. Government employment takes the opposite change, so
+   baseline unemployment and every other series are unchanged;
+3. re-runs 2026Q3 with baseline unemployment 1pp higher (through government
+   employment), to test the starting level of unemployment.
+
+Settings are those of ``ping_sweep_fed_pings_settings`` (Board pings.prg, 40
+quarters). It changes baseline data only, never a coefficient, and it changes
+nothing that is published.
+
+    uv run python scripts/unemployment_start_date.py [--out DIR]
+
+writes results/unemployment_start_date.{json,md}. 11 pairs of solves, under a
+minute.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(REPO / "scripts"))
+
+import inflation_transmission as it  # noqa: E402
+import scenarios  # noqa: E402
+
+from frbus import load_data  # noqa: E402
+
+LAFORTE_LUR = 0.2189
+LAFORTE_START = "2020Q1"
+PARTS = ("lep", "leo", "leg")
+
+
+def window(start: str) -> slice:
+    s = pd.Period(start)
+    return slice(s, s + it.SWEEP_QUARTERS - 1)
+
+
+def with_leo_share_of(longbase: pd.DataFrame, start: str, other: str) -> pd.DataFrame:
+    """``longbase`` with the leo/lf path of the window from ``other`` in the
+    window from ``start``; leg absorbs it, so leh and lur do not change."""
+    data = longbase.copy()
+    w = window(start)
+    share = (longbase["leo"] / longbase["lf"]).loc[window(other)].to_numpy()
+    leo = share * data.loc[w, "lf"]
+    data.loc[w, "leg"] -= leo - data.loc[w, "leo"]
+    data.loc[w, "leo"] = leo
+    return data
+
+
+def with_higher_unemployment(longbase: pd.DataFrame, start: str, pp: float) -> pd.DataFrame:
+    """``longbase`` with ``lur`` higher by ``pp`` in the window, through ``leg``."""
+    data = longbase.copy()
+    w = window(start)
+    jobs = pp / 100 * data.loc[w, "lf"]
+    data.loc[w, "leg"] -= jobs
+    data.loc[w, "leh"] -= jobs
+    data.loc[w, "lur"] += pp
+    return data
+
+
+def ping(longbase: pd.DataFrame, start: str) -> dict:
+    model = it.build("base")
+    data = longbase.copy()
+    w = window(start)
+    data.loc[w, "dfpdbt"] = 0
+    data.loc[w, "dfpsrp"] = 1
+    data.loc[:, "rffmin"] = -9999
+    data.loc[:, "dmptrsh"] = 0
+    data.loc[w, "drstar"] = 0
+    base = model.init_trac(w.start, w.stop, data)
+    adds = base.copy()
+    adds.loc[w.start, "rffintay_aerr"] += 1
+    sim = model.solve(w.start, w.stop, adds)
+    b, x = base.loc[w], sim.loc[w]
+    dlur = x["lur"] - b["lur"]
+    q = dlur.idxmax()
+    parts = {v: float(-100 * (x[v] - b[v])[q] / b["lf"][q]) for v in PARTS}
+    parts["lf"] = float(dlur[q]) - sum(parts.values())
+    gap = float((x["xgap2"] - b["xgap2"]).min())
+    return {
+        "start": start,
+        "lur_peak": [float(dlur[q]), str(q)],
+        "ratio_to_laforte": float(dlur[q]) / LAFORTE_LUR,
+        "xgap2_trough": gap,
+        "parts_pp": parts,
+        "parts_per_pp_of_gap": {k: v / -gap for k, v in parts.items()},
+        "leo_share_of_lf": float(b["leo"][q] / b["lf"][q]),
+        "leo_response_pct": float(100 * (x["leo"][q] / b["leo"][q] - 1)),
+        "baseline_lur_at_start": float(b["lur"].iloc[0]),
+    }
+
+
+def compute(longbase: pd.DataFrame) -> dict:
+    now = scenarios.START
+    return {
+        "by_start": {s: ping(longbase, s) for s in it.SWEEP_STARTS},
+        "counterfactuals": {
+            f"{now}, leo share of {LAFORTE_START}": ping(
+                with_leo_share_of(longbase, now, LAFORTE_START), now
+            ),
+            f"{LAFORTE_START}, leo share of {now}": ping(
+                with_leo_share_of(longbase, LAFORTE_START, now), LAFORTE_START
+            ),
+            f"{now}, unemployment 1pp higher": ping(
+                with_higher_unemployment(longbase, now, 1.0), now
+            ),
+        },
+    }
+
+
+def render(r: dict) -> str:
+    out = [
+        "# Unemployment response to a 100bp shock, by start date",
+        "",
+        "Generated by `scripts/unemployment_start_date.py`; do not edit by hand. Board "
+        "pings.prg settings, October 2026 LONGBASE. The four parts add up to the peak. "
+        f"Laforte (2018): +{LAFORTE_LUR} from {LAFORTE_START}.",
+        "",
+        "| run | peak (pp) | × Laforte | output gap trough (pp) | business jobs | residual jobs "
+        "(`leo`) | government jobs | labour force | `leo` share of labour force | `leo` response |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for name, x in {**r["by_start"], **r["counterfactuals"]}.items():
+        p = x["parts_pp"]
+        out.append(
+            f"| {name} | {x['lur_peak'][0]:+.3f} ({x['lur_peak'][1]}) "
+            f"| {x['ratio_to_laforte']:.2f} | {x['xgap2_trough']:+.3f} "
+            f"| {p['lep']:+.3f} | {p['leo']:+.3f} | {p['leg']:+.3f} | {p['lf']:+.3f} "
+            f"| {100 * x['leo_share_of_lf']:.1f}% | {x['leo_response_pct']:+.1f}% |"
+        )
+    return "\n".join([*out, ""])
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--out", type=Path, default=REPO / "results")
+    args = p.parse_args(argv)
+    r = compute(load_data(str(it.LONGBASE)))
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "unemployment_start_date.json").write_text(json.dumps(r, indent=2) + "\n")
+    (args.out / "unemployment_start_date.md").write_text(render(r))
+    print(render(r))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

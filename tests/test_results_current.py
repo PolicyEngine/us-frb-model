@@ -72,9 +72,9 @@ def test_a_missing_or_extra_key_is_reported(tmp_path):
     assert any("only in" in p for p in _stale_copy(tmp_path, "laforte_vintage_check", drop))
 
     def add(doc):
-        doc["scenarios"]["monetary"]["2027Q1"] = {}
+        doc["rows"]["start_1990"] = {}
 
-    assert any("only in" in p for p in _stale_copy(tmp_path, "window_2026q3_preview", add))
+    assert any("only in" in p for p in _stale_copy(tmp_path, "laforte_vintage_check", add))
 
 
 def test_a_shorter_list_a_changed_label_and_a_stale_render_are_reported(tmp_path):
@@ -85,17 +85,17 @@ def test_a_shorter_list_a_changed_label_and_a_stale_render_are_reported(tmp_path
     assert any("length" in p for p in problems)
 
     def relabel(doc):
-        doc["label"] = "validated"
+        doc["rows"]["start_2020"]["start"] = "2021Q1"
 
-    assert _stale_copy(tmp_path, "window_2026q3_preview", relabel)
+    assert _stale_copy(tmp_path, "laforte_vintage_check", relabel)
 
-    target = "window_2026q3_preview"
+    target = "expectations_matched_closures"
     for name in crc.TARGETS[target][2]:
         (tmp_path / name).write_text((RESULTS / name).read_text())
-    md = tmp_path / "window_2026q3_preview.md"
-    md.write_text(md.read_text().replace("-0.5", "-0.6", 1))
+    md = tmp_path / "expectations_matched_closures.md"
+    md.write_text(md.read_text().replace("| 0.", "| 1.", 1))
     assert crc.compare_dirs(target, tmp_path) == [
-        "window_2026q3_preview.md: rendered text differs from a fresh render"
+        "expectations_matched_closures.md: rendered text differs from a fresh render"
     ]
 
 

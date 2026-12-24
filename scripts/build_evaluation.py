@@ -126,6 +126,20 @@ def tightening_row(id_, site_key, published, unit, sweep_key, what, extra="") ->
     )
 
 
+def unemployment_note() -> str:
+    r = load("results/unemployment_start_date.json")
+    now = load("results/cross_validation.json")["window"][0]
+    old, new = r["by_start"]["2020Q1"], r["by_start"][now]
+    swap = r["counterfactuals"][f"{now}, leo share of 2020Q1"]
+    return (
+        "The response depends on the start date. Most of the difference comes from one residual "
+        "employment series, leo, whose rise offsets part of the job losses: it is "
+        f"{100 * old['leo_share_of_lf']:.1f}% of the labour force in the 2020Q1 run and "
+        f"{100 * new['leo_share_of_lf']:.1f}% in this one. With the 2020Q1 share the {now} run "
+        f"gives {swap['ratio_to_laforte']:.2f} times (results/unemployment_start_date.md). "
+    )
+
+
 def multiplier(monetary: str, fiscal: str) -> dict:
     grid = load("results/benchmark_multipliers.json")
     (cell,) = [
@@ -267,7 +281,7 @@ def build() -> dict:
             "pp",
             "lur_peak",
             "Highest unemployment rate",
-            "The unemployment response depends on the start date (VALIDATION.md). ",
+            unemployment_note(),
         ),
         ramey_row(),
         cbo_row(),

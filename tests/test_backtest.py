@@ -15,14 +15,20 @@ unemployment and the funds rate were within 0.2pp. The April 2026 vintage's
 backtests/longbase_2026-04_vs_outturns.md.
 """
 
+import hashlib
 import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import backtest_longbase as bt  # noqa: E402
+import score_april_revised  # noqa: E402
 
 from .conftest import LONGBASE
+
+REPO = Path(__file__).resolve().parents[1]
 
 
 def test_backtest_report_from_committed_snapshot(longbase, tmp_path):
@@ -131,3 +137,37 @@ def test_core_pce_2026q1_miss_is_a_price_equation_residual(model, longbase):
     fitted = longbase["picxfe"] - trac
     assert abs(fitted["2026Q1"] - 2.303) < 5e-3
     assert abs(fitted["2026Q2"] - 3.135) < 5e-3
+
+
+def test_frozen_april_record_is_untouched():
+    """Archived scores are append-only: later data go in a new file."""
+    digest = {
+        "json": "8e929e10790048cc6c6a73b7792dfaad02486c5935204c4e514912d6b50a1bc6",
+        "md": "c741450e0de50a7456b476a882697fcc2da7542935478f32c816fbc080e46099",
+    }
+    for ext, sha in digest.items():
+        path = REPO / "backtests" / f"longbase_2026-04_vs_outturns.{ext}"
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == sha, path.name
+
+
+def test_revised_april_record(longbase, capsys):
+    """Issue #29: the April baseline against the October 2026 history."""
+    assert score_april_revised.main(["--check"]) == 0
+    record = json.loads(score_april_revised.OUT.read_text())
+    frozen = json.loads(score_april_revised.FROZEN.read_text())["rows"]
+    assert len(record["rows"]) == len(frozen) == 8
+    for new, old in zip(record["rows"], frozen, strict=True):
+        assert (new["quarter"], new["fred_id"]) == (old["quarter"], old["fred_id"])
+        assert (new["longbase"], new["outturn_2026_08"], new["error_2026_08"]) == (
+            old["longbase"],
+            old["outturn"],
+            old["error"],
+        )
+        # The LONGBASE history agrees with FRED wherever the snapshot reaches.
+        if new["fred_2026_11"] is not None:
+            assert new["outturn_revised"] == pytest.approx(new["fred_2026_11"], abs=0.01)
+    core = {r["quarter"]: r["error_revised"] for r in record["rows"] if r["fred_id"] == "PCEPILFE"}
+    assert core == {
+        "2026Q1": pytest.approx(-1.167, abs=2e-3),
+        "2026Q2": pytest.approx(-0.550, abs=2e-3),
+    }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Regenerate tests/data/vendor_shock_2026q1_2030q4.csv by running the Fed's own
-# pyfrbus (vendor/pyfrbus_package) on the standard monetary-policy shock.
+# Regenerate a tests/data/vendor_shock_*.csv reference by running the Fed's own
+# pyfrbus (vendor/pyfrbus_package) on a shock and the window of scripts/scenarios.py.
 #
 # The vendor package targets Python 3.9-era dependencies (sympy==1.3,
 # scikit-umfpack). This script installs a PATCHED COPY in a throwaway venv:
@@ -22,18 +22,14 @@
 # Usage: generate_vendor_reference.sh [OUTPUT_CSV] [SCENARIO]
 #   SCENARIO is one of the names in scripts/scenarios.py (default: monetary).
 #   OUTPUT_CSV defaults to the committed reference for that scenario
-#   (tests/data/vendor_shock_2026q1_2030q4.csv for monetary,
-#   tests/data/vendor_shock_<scenario>_2026q1_2030q4.csv otherwise). CI passes
+#   (reference_name in scripts/scenarios.py). CI passes
 #   a scratch path instead so it can compare a FRESHLY generated vendor
 #   solution against this implementation without touching the committed anchor.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 SCENARIO="${2:-monetary}"
-if [ "$SCENARIO" = "monetary" ]; then
-  DEFAULT_OUT="$REPO/tests/data/vendor_shock_2026q1_2030q4.csv"
-else
-  DEFAULT_OUT="$REPO/tests/data/vendor_shock_${SCENARIO}_2026q1_2030q4.csv"
-fi
+DEFAULT_OUT="$REPO/tests/data/$(cd "$REPO/scripts" && python3 -c \
+  'import sys; from scenarios import reference_name; print(reference_name(sys.argv[1]))' "$SCENARIO")"
 OUT="${1:-$DEFAULT_OUT}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

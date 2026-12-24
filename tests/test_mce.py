@@ -32,7 +32,7 @@ TOL = 1e-6
 
 
 def vendor_csv(mode: str) -> Path:
-    return DATA_DIR / f"vendor_shock_mce_{mode.replace('+', '_')}_2026q1_2030q4.csv"
+    return DATA_DIR / scenarios.reference_name(mce=mode)
 
 
 # ------------------------------------------------------------------ fast tests
@@ -85,7 +85,7 @@ def test_terminal_data_required(longbase):
 
 def test_mce_baseline_reproduces_data(longbase):
     model = Frbus(str(MODEL_XML), mce="mcap+wp")
-    s, e = pd.Period("2026Q1"), pd.Period("2026Q4")
+    s, e = START, START + 3
     with_adds = model.init_trac(s, e, longbase)
     sim = model.solve(s, e, with_adds)
     diff = (sim - with_adds).loc[s:e, model.endo_names].abs().to_numpy()
@@ -94,7 +94,7 @@ def test_mce_baseline_reproduces_data(longbase):
 
 def test_mce_non_convergence_raises(longbase):
     model = Frbus(str(MODEL_XML), mce="mcap")
-    s, e = pd.Period("2026Q1"), pd.Period("2027Q4")
+    s, e = START, START + 7
     with_adds = model.init_trac(s, e, longbase)
     with_adds.loc[s, "rffintay_aerr"] += 1
     with pytest.raises(ConvergenceError):
@@ -103,7 +103,7 @@ def test_mce_non_convergence_raises(longbase):
 
 def test_mce_missing_terminal_value_raises(longbase):
     model = Frbus(str(MODEL_XML), mce="mcap")
-    s, e = pd.Period("2026Q1"), pd.Period("2026Q4")
+    s, e = START, START + 3
     with_adds = model.init_trac(s, e, longbase)
     with_adds.loc[e + 1, "zrff10"] = np.nan
     with pytest.raises(FrbusError, match="not finite"):
@@ -145,7 +145,7 @@ def test_mce_matches_vendor_pyfrbus(mode, longbase):
 
 def test_mce_differs_from_var(longbase):
     """MCE must actually change the answer: wp makes core inflation jump on impact."""
-    var = pd.read_csv(DATA_DIR / "vendor_shock_2026q1_2030q4.csv", index_col=0)
+    var = pd.read_csv(DATA_DIR / scenarios.reference_name(), index_col=0)
     mcwp = pd.read_csv(vendor_csv("mcap+wp"), index_col=0)
     assert abs(var["zrff10"].iloc[0] - mcwp["zrff10"].iloc[0]) > 1e-3
     base = longbase.loc[str(START), "picxfe"]

@@ -37,7 +37,7 @@ def test_committed_export_is_current(fresh):
 
 def test_shape_and_units():
     assert len(COMMITTED["quarters"]) == 20
-    assert COMMITTED["quarters"][0] == "2026Q1"
+    assert COMMITTED["quarters"][0] == "2026Q3"
     assert set(COMMITTED["experiments"]) == {"monetary", "purchases", "transfers", "taxes"}
     for e in COMMITTED["experiments"].values():
         assert set(e["paths"]) == set(COMMITTED["variables"])

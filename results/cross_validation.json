@@ -1,36 +1,36 @@
 {
   "window": [
-    "2026Q1",
-    "2030Q4"
+    "2026Q3",
+    "2031Q2"
   ],
   "scenarios": {
     "monetary": {
-      "reference": "tests/data/vendor_shock_2026q1_2030q4.csv",
+      "reference": "tests/data/vendor_shock_2026q3_2031q2.csv",
       "variables": 284,
       "quarters": 20,
-      "max_abs": 1.4e-08,
-      "max_rel": 9.5e-09
+      "max_abs": 1e-08,
+      "max_rel": 2.4e-10
     },
     "fiscal_egfe": {
-      "reference": "tests/data/vendor_shock_fiscal_egfe_2026q1_2030q4.csv",
+      "reference": "tests/data/vendor_shock_fiscal_egfe_2026q3_2031q2.csv",
       "variables": 284,
       "quarters": 20,
-      "max_abs": 9.5e-09,
-      "max_rel": 1.1e-09
-    },
-    "tax_trp": {
-      "reference": "tests/data/vendor_shock_tax_trp_2026q1_2030q4.csv",
-      "variables": 284,
-      "quarters": 20,
-      "max_abs": 2e-08,
+      "max_abs": 1.3e-08,
       "max_rel": 1.5e-08
     },
-    "taylor_noninertial": {
-      "reference": "tests/data/vendor_shock_taylor_noninertial_2026q1_2030q4.csv",
+    "tax_trp": {
+      "reference": "tests/data/vendor_shock_tax_trp_2026q3_2031q2.csv",
       "variables": 284,
       "quarters": 20,
-      "max_abs": 1.9e-08,
-      "max_rel": 1.7e-09
+      "max_abs": 1.1e-08,
+      "max_rel": 6.9e-11
+    },
+    "taylor_noninertial": {
+      "reference": "tests/data/vendor_shock_taylor_noninertial_2026q3_2031q2.csv",
+      "variables": 284,
+      "quarters": 20,
+      "max_abs": 3.1e-08,
+      "max_rel": 9.9e-10
     }
   },
   "tracking_max_abs": 7.3e-12

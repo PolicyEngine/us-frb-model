@@ -82,6 +82,8 @@ jobs:
       # pyfrbus solution (scripts/generate_vendor_episode_reference.sh).
       - name: Gate - inflation transmission and the episode vs pyfrbus
         run: uv run pytest -q --no-header -rA -m slow tests/test_inflation_transmission.py
+      - name: Gate - why the unemployment response depends on the start date
+        run: uv run pytest -q --no-header -rA -m slow tests/test_unemployment_start_date.py
       # Opt-in MCE (stacked-time) solve: mcap, wp, mcap+wp and all 100bp shock against
       # committed pyfrbus solutions (< 1e-6; observed 1.4e-9 to 9.0e-9). A few seconds.
       - name: Gate - MCE solve vs committed pyfrbus reference
@@ -188,7 +190,6 @@ jobs:
           - laforte_vintage_check
           - episode_2022_tightening_mce_mcap
           - episode_2022_tightening_mce_mcap_wp
-          - window_2026q3_preview
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

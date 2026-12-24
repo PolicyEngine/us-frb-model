@@ -1,6 +1,6 @@
 """Test 1: the tracking invariant.
 
-After ``init_trac``, solving the baseline over 2026Q1-2030Q4 reproduces
+After ``init_trac``, solving the baseline over 2026Q3-2031Q2 reproduces
 LONGBASE for every endogenous variable to float64 round-off.
 
 READ THIS BEFORE QUOTING THE NUMBER. This is a *software* invariant, not
@@ -21,15 +21,21 @@ agreement with the Federal Reserve's own pyfrbus on *shocked* paths, where the
 add-factors are held fixed and the solver has genuine work to do.
 """
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 from frbus import Frbus
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import scenarios  # noqa: E402
+
 from .conftest import MODEL_XML
 
-START = pd.Period("2026Q1")
-END = pd.Period("2030Q4")
+START = pd.Period(scenarios.START)
+END = pd.Period(scenarios.END)
 
 # The gate as CI asserts it.
 ABS_GATE = 1e-8

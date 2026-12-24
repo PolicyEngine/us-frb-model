@@ -59,17 +59,18 @@ def test_like_for_like_run_matches_laforte_2018():
     assert p["lur_peak"][1] in ("2021Q4", "2022Q1", "2022Q2")
 
 
-@pytest.mark.parametrize("run", ["2026q1", "2040q1_fed_pings_settings"])
+@pytest.mark.parametrize("run", ["published_window", "2040q1_fed_pings_settings"])
 def test_published_window_runs_match_laforte_core_and_gap(run):
     """Core PCE and the output gap are not start-date dependent (see the sweep),
-    so the published 2026Q1 run and the 2040Q1 pings run are held to 10% too.
+    so the published 2026Q3 run and the 2040Q1 pings run are held to 10% too.
     The unemployment peak is not asserted against Laforte here: it depends on
     the start date (sweep below), and these runs are not Laforte's experiment.
     """
-    p = COMMITTED["ping"]["base"] if run == "2026q1" else COMMITTED["ping_2040_fed_pings_settings"]
+    key = "ping_2040_fed_pings_settings"
+    p = COMMITTED["ping"]["base"] if run == "published_window" else COMMITTED[key]
     _laforte_checks(p)
-    if run == "2026q1":
-        assert p["picxfe_trough"][1] == "2027Q4"  # quarter 8 after a 2026Q1 shock
+    if run == "published_window":
+        assert p["picxfe_trough"][1] == "2028Q2"  # quarter 8 after a 2026Q3 shock
 
 
 def test_ping_core_pce_is_not_baseline_or_settings_dependent():
@@ -85,7 +86,8 @@ def test_start_date_sweep():
     Core PCE and the output gap stay within 10% of Laforte from every start
     date. The unemployment peak rises with the start date (1.04x in 2020Q1 to
     1.38x in 2035Q1, back to 1.19x in 2040Q1): the unemployment response per
-    unit of output gap drifts with the baseline.
+    unit of output gap drifts with the baseline, mostly through one residual
+    employment series (tests/test_unemployment_start_date.py).
 
     Unemployment bounds, by start date:
     * 2020Q1 (Laforte's date): within 10% of Laforte, the same number the

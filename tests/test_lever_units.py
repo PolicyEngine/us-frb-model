@@ -11,7 +11,7 @@ file pins it for every lever PolicyEngine Macro's ``frbus_shock`` exposes
 the model rather than against prose.
 
 The numbers are this implementation's on the October 2026 LONGBASE, shock from
-2026Q1 under the demo fiscal settings. They are regression pins, not published
+2026Q3 under the demo fiscal settings. They are regression pins, not published
 values: the equations they follow from are the Board's, and the solve is gated
 against pyfrbus elsewhere (tests/test_shock.py).
 """
@@ -25,8 +25,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import scenarios  # noqa: E402
 
-START = pd.Period("2026Q1")
-END = pd.Period("2027Q1")
+START = pd.Period(scenarios.START)
+END = START + 4
 
 # lever -> (left-hand side of its equation in model.xml, as parsed; response
 #           unit; shock size per quarter; policy settings; then the response of
@@ -39,23 +39,23 @@ END = pd.Period("2027Q1")
 # from baseline, "usd" is dollars per barrel.
 LEVERS = {
     "rffintay_aerr": ("rffintay-rffintay_aerr", "pp", 1.0, "monetary",
-                      1.0001, 0.4912, 2.9713, 0.0006),
+                      1.0001, 0.4903, 2.9727, 0.0007),
     "rfftay_aerr": ("rfftay-rfftay_aerr", "pp", 1.0, "taylor_noninertial",
-                    1.0009, -0.1575, 0.5482, 0.0006),
+                    1.0009, -0.1629, 0.5490, 0.0007),
     "egfe_aerr": ("(log(egfe)-(log(egfe(-1))))-egfe_aerr", "pct", 0.01, "monetary",
-                  1.0013, 0.5595, 2.8958, 0.0373),
+                  1.0013, 0.5594, 2.8957, 0.0373),
     "egse_aerr": ("(log(egse)-(log(egse(-1))))-egse_aerr", "pct", 0.01, "monetary",
-                  1.0105, 0.7537, 3.7137, 0.0343),
+                  1.0105, 0.7536, 3.7136, 0.0342),
     "trp_aerr": ("trp-trp_aerr", "pp", 0.01, "monetary",
-                 0.9927, 0.3385, 2.3254, -0.1157),
+                 0.9927, 0.3393, 2.3260, -0.1150),
     "trci_aerr": ("trci-trci_aerr", "pp", 0.01, "monetary",
-                  1.0000, 0.5138, 2.9485, 0.0000),
+                  1.0000, 0.5127, 2.9486, 0.0000),
     "ecnia_aerr": ("log(ecnia)-ecnia_aerr", "pct", 0.01, "monetary",
-                   1.0603, 1.0074, 4.1930, 0.5962),
+                   1.0601, 1.0045, 4.1931, 0.5958),
     "ebfi_aerr": ("(log(ebfi)-log(ebfi(-1)))-ebfi_aerr", "pct", 0.01, "monetary",
-                  1.0050, 1.7941, 5.9490, 0.1166),
+                  1.0050, 1.7984, 5.9537, 0.1165),
     "poil_aerr": ("poil-poil_aerr", "usd", 10.0, "monetary",
-                  10.0262, -0.0032, 9.9985, -0.0233),
+                  10.0023, -0.0013, 10.0118, -0.0164),
 }
 
 # Levers whose add-factor does NOT accumulate when held: the equation has no
@@ -133,13 +133,17 @@ def test_which_levers_stack(responses, lever):
 
     Seven of the nine levers have their own variable's lag (or its growth) in
     the equation, so the fourth shocked quarter sits far above the first. The
-    non-inertial Taylor rule and the oil-price identity have no such lag: four
-    shocked quarters never take the variable above the one-quarter response.
+    non-inertial Taylor rule and the oil-price identity have no such lag. Four
+    shocked quarters never take the funds rate above the one-quarter response.
+    The oil price is ``poilr*pxb + poil_aerr``: nothing builds up, and the only
+    further move is the small rise in the price index ``pxb`` (0.1%).
     """
     one, _ = responses[lever][1]
     held, _ = responses[lever][4]
     ratio = held[3] / one[0]
-    if lever in NON_STACKING:
+    if lever == "poil_aerr":
+        assert held[:4] == pytest.approx([10.0] * 4, rel=2e-3)
+    elif lever in NON_STACKING:
         assert held[:4].max() == pytest.approx(one[0], rel=1e-6)
         assert ratio < 1.0
     else:
@@ -178,18 +182,34 @@ def test_single_impulses_that_do_not_decay(responses):
     ebfi, _ = responses["ebfi_aerr"][1]
     assert ecnia[4] > 0.9 * ecnia[0]
     assert all(b > a for a, b in zip(ebfi[:4], ebfi[1:5], strict=True))
-    assert ebfi[4] == pytest.approx(1.847, abs=2e-3)
+    assert ebfi[4] == pytest.approx(1.8502, abs=2e-3)
 
 
 def test_levels_the_units_are_read_against(baselines):
-    """The 2026Q1 baseline levels VALIDATION.md quotes beside the table.
+    """The 2026Q3 baseline levels VALIDATION.md quotes beside the table.
 
     Federal purchases are 4.5% of real GDP (4.3% in nominal terms), so 0.01 on
-    ``egfe_aerr`` is about 0.045% of GDP; the oil price is $66 a barrel, so
-    +10 on ``poil_aerr`` is +15%.
+    ``egfe_aerr`` is about 0.045% of GDP; the oil price is $101 a barrel, so
+    +10 on ``poil_aerr`` is +10%.
     """
     base = baselines["monetary"].loc[START]
     assert base["egfe"] / base["xgdp"] == pytest.approx(0.0451, abs=5e-4)
     assert base["egfen"] / base["xgdpn"] == pytest.approx(0.0427, abs=5e-4)
-    assert base["poil"] == pytest.approx(65.97, abs=0.05)
-    assert 100 * 10 / base["poil"] == pytest.approx(15.2, abs=0.1)
+    assert base["poil"] == pytest.approx(101.40, abs=0.05)
+    assert 100 * 10 / base["poil"] == pytest.approx(9.9, abs=0.1)
+
+
+def test_purchases_impulse_and_impact_multiplier(model, baselines):
+    """+0.01 on ``egfe_aerr`` is 0.0452% of GDP, and GDP rises 0.825 per dollar.
+
+    The Macro site quoted 0.046% and 0.81 (PolicyEngine/macro#293). Dividing the
+    rounded GDP response 0.0373% by 0.046% is what gives 0.81. Both sides are
+    real (chained 2012 dollars), in the shocked quarter, against the baseline.
+    """
+    base = baselines["monetary"]
+    shocked = base.copy()
+    shocked.loc[START, "egfe_aerr"] += 0.01
+    sim = model.solve(START, END, shocked)
+    impulse = (sim["egfe"] - base["egfe"])[START]
+    assert 100 * impulse / base["xgdp"][START] == pytest.approx(0.0452, abs=5e-5)
+    assert (sim["xgdp"] - base["xgdp"])[START] / impulse == pytest.approx(0.825, abs=5e-4)

@@ -56,11 +56,6 @@ TARGETS: dict[str, tuple[str, list[str], tuple[str, ...]]] = {
         ["--mce", "mcap+wp"],
         ("episode_2022_tightening_mce_mcap_wp.json", "episode_2022_tightening_mce_mcap_wp.md"),
     ),
-    "window_2026q3_preview": (
-        "window_2026q3_preview",
-        [],
-        ("window_2026q3_preview.json", "window_2026q3_preview.md"),
-    ),
 }
 
 # Every other results/*.json and the test file that recomputes it (in full for
@@ -77,6 +72,7 @@ COVERED_ELSEWHERE = {
     "scenario_sweep.json": "tests/test_scenario_sweep.py",
     "site_numbers.json": "tests/test_site_numbers.py",
     "site_responses.json": "tests/test_site_responses.py",
+    "unemployment_start_date.json": "tests/test_unemployment_start_date.py",
 }
 
 

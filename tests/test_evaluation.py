@@ -54,7 +54,7 @@ def test_committed_file_is_current(capsys):
 
 def test_check_mode_fails_on_a_stale_file(tmp_path, monkeypatch, capsys):
     stale = tmp_path / "evaluation.json"
-    stale.write_text((REPO / "results" / "evaluation.json").read_text().replace("0.2758", "0.22"))
+    stale.write_text((REPO / "results" / "evaluation.json").read_text().replace("0.2811", "0.22"))
     monkeypatch.setattr(be, "OUT", stale)
     assert be.main(["--check"]) == 1
 
@@ -95,7 +95,7 @@ def test_an_exact_published_benchmark_was_opened_and_quoted(rows):
 
 
 def test_the_unemployment_response_is_outside_ten_percent_of_the_board(rows):
-    """Known and reported: 1.26 times the Board's from 2026Q1."""
+    """Known and reported: 1.28 times the Board's from 2026Q3."""
 
     def ratio(i):
         return rows[i]["value"] / rows[i]["benchmark"]["value"]

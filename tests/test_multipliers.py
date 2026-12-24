@@ -4,13 +4,13 @@ The published claims for this implementation's fiscal multipliers (government
 purchases 0.72 in year 1 under the inertial Taylor rule, 0.90 in year 2 with
 the funds rate pegged, tax cut 0.22 in year 1 / 0.32 in year 2) were validated
 once when first computed but never gated. These tests recompute the
-calendar-year multipliers from the model's standard runs and assert they stay
+year-1 and year-2 multipliers from the model's standard runs and assert they stay
 inside ranges drawn from the published literature, so a regression in the
 fiscal block can no longer pass CI silently.
 
 Recomputed 2026-08 on the full purchases grid (both rules x both horizons;
-April 2026 LONGBASE -- on the October 2026 vintage Taylor is 0.747 -> 0.663
-and pegged 0.792 -> 0.934, VALIDATION.md Test 4),
+April 2026 LONGBASE -- on the October 2026 vintage from 2026Q3 Taylor is
+0.737 -> 0.659 and pegged 0.782 -> 0.925, VALIDATION.md Test 4),
 so the headline pair is no longer quoted without its context:
 
     rule                     year 1   year 2   year 3
@@ -26,12 +26,12 @@ Both peg implementations -- ``dmpex=1`` with ``rfffix`` on the baseline path,
 and ``exogenize(['rff'])`` -- give identical multipliers to 4dp.
 
 Experiments (VAR expectations, demo fiscal configuration ``dfpdbt=0,
-dfpsrp=1``, horizon 2026Q1-2028Q4):
+dfpsrp=1``, horizon 2026Q3-2029Q2):
 
 * Government purchases: ``egfe`` is exogenized and raised by 1% of baseline
   real GDP in every quarter, the standard sustained-purchases experiment.
-  Multiplier for calendar year N = mean(delta xgdp over year N) /
-  mean(delta egfe over year N).
+  Multiplier for year N (the Nth four quarters from the shock) =
+  mean(delta xgdp over year N) / mean(delta egfe over year N).
 * Tax cut: ``trp`` (the average personal tax rate, the same lever as the
   gated ``tax_trp`` cross-validation scenario) is exogenized and cut by 2pp in
   every quarter. Multiplier = mean(delta xgdp) / mean(ex-ante real revenue
@@ -44,7 +44,7 @@ dfpsrp=1``, horizon 2026Q1-2028Q4):
 
 These runs share the policy-switch conventions of scripts/scenarios.py
 (``set_policy``) but need their own shocks: the gated scenarios apply
-one-quarter ``_aerr`` impulses, whereas calendar-year multipliers are defined
+one-quarter ``_aerr`` impulses, whereas year-by-year multipliers are defined
 over sustained shocks.
 
 Each test is marked ``slow`` because it drives extra full nonlinear solves
@@ -66,14 +66,14 @@ import scenarios  # noqa: E402  (shared policy-switch conventions)
 
 from .conftest import MODEL_XML
 
-START = pd.Period("2026Q1")
-END = pd.Period("2028Q4")
+START = pd.Period(scenarios.START)
+END = START + 11
 
 pytestmark = pytest.mark.slow
 
 
 def year_mean(series: pd.Series, year: int) -> float:
-    """Mean over calendar year ``year`` (1-based) of the simulation window."""
+    """Mean over the ``year``-th four quarters (1-based) of the simulation window."""
     return float(series.iloc[4 * (year - 1) : 4 * year].mean())
 
 

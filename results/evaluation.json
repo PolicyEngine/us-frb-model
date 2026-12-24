@@ -7,7 +7,7 @@
     {
       "id": "pyfrbus_shocked_path_max_gap",
       "role": "internal_check",
-      "value": 2e-08,
+      "value": 3.1e-08,
       "unit": "larger of the absolute (model units) and relative gap",
       "interval": null,
       "benchmark": {
@@ -26,12 +26,12 @@
         "path": "results/cross_validation.json",
         "test": "tests/test_shock.py::test_cross_validation_vs_pyfrbus"
       },
-      "note": "Largest gap over 4 shocks (monetary, fiscal_egfe, tax_trp, taylor_noninertial), 284 variables and 20 quarters, 2026Q1 to 2030Q4, VAR expectations, against the Board's pyfrbus 1.0.0 (vendor/pyfrbus_package). The test tolerance is 1e-06, absolute and relative (tests/test_shock.py). This model was built to match pyfrbus, so the match is not independent evidence. The gap is at solver-tolerance scale and varies between machines. It shows that the Board's equations are solved as the Board solves them. It does not show that the equations are right."
+      "note": "Largest gap over 4 shocks (monetary, fiscal_egfe, tax_trp, taylor_noninertial), 284 variables and 20 quarters, 2026Q3 to 2031Q2, VAR expectations, against the Board's pyfrbus 1.0.0 (vendor/pyfrbus_package). The test tolerance is 1e-06, absolute and relative (tests/test_shock.py). This model was built to match pyfrbus, so the match is not independent evidence. The gap is at solver-tolerance scale and varies between machines. It shows that the Board's equations are solved as the Board solves them. It does not show that the equations are right."
     },
     {
       "id": "tightening_100bp_core_pce",
       "role": "held_out",
-      "value": -0.0336,
+      "value": -0.034,
       "unit": "pp, annualised quarterly rate",
       "interval": null,
       "benchmark": {
@@ -50,12 +50,12 @@
         "path": "results/site_numbers.json",
         "test": "tests/test_site_numbers.py::test_headline_irf_values"
       },
-      "note": "Lowest core PCE inflation after a 100bp funds-rate shock lasting one quarter, in 2027Q4: 0.97 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q1 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives -0.0330, 0.96 times the Board's. On a four-quarter rate the figure is -0.0341. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
+      "note": "Lowest core PCE inflation after a 100bp funds-rate shock lasting one quarter, in 2028Q2: 0.99 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q3 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives -0.0330, 0.96 times the Board's. On a four-quarter rate the figure is -0.0345. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
     },
     {
       "id": "tightening_100bp_output_gap",
       "role": "held_out",
-      "value": -0.5042,
+      "value": -0.5027,
       "unit": "pp",
       "interval": null,
       "benchmark": {
@@ -74,12 +74,12 @@
         "path": "results/site_numbers.json",
         "test": "tests/test_site_numbers.py::test_headline_irf_values"
       },
-      "note": "Lowest output gap after a 100bp funds-rate shock lasting one quarter, in 2027Q3: 1.04 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q1 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives -0.4710, 0.97 times the Board's. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
+      "note": "Lowest output gap after a 100bp funds-rate shock lasting one quarter, in 2028Q1: 1.03 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q3 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives -0.4710, 0.97 times the Board's. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
     },
     {
       "id": "tightening_100bp_unemployment",
       "role": "held_out",
-      "value": 0.2758,
+      "value": 0.2811,
       "unit": "pp",
       "interval": null,
       "benchmark": {
@@ -98,12 +98,12 @@
         "path": "results/site_numbers.json",
         "test": "tests/test_site_numbers.py::test_headline_irf_values"
       },
-      "note": "Highest unemployment rate after a 100bp funds-rate shock lasting one quarter, in 2028Q1: 1.26 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q1 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives 0.2283, 1.04 times the Board's. The unemployment response depends on the start date (VALIDATION.md). The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
+      "note": "Highest unemployment rate after a 100bp funds-rate shock lasting one quarter, in 2028Q3: 1.28 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q3 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives 0.2283, 1.04 times the Board's. The response depends on the start date. Most of the difference comes from one residual employment series, leo, whose rise offsets part of the job losses: it is 4.3% of the labour force in the 2020Q1 run and 2.6% in this one. With the 2020Q1 share the 2026Q3 run gives 1.11 times (results/unemployment_start_date.md). The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
     },
     {
       "id": "purchases_multiplier_ramey",
       "role": "held_out",
-      "value": 0.7465,
+      "value": 0.7371,
       "unit": "dollars of real GDP per dollar of purchases",
       "interval": null,
       "benchmark": {
@@ -122,12 +122,12 @@
         "path": "results/benchmark_multipliers.json",
         "test": "tests/test_benchmarks.py::test_committed_benchmark_grid_is_current"
       },
-      "note": "Mean change in real GDP over year 1 divided by the mean change in federal purchases, for purchases raised by 1% of GDP for 8 quarters, with the inertial Taylor rule and the surplus-ratio tax rule. The multiplier falls with the size of the rise: 0.82 for 0.1% of GDP. Ramey's abstract gives one range, with no horizon, financing or monetary regime, so the match on those is loose. Only the abstract was opened."
+      "note": "Mean change in real GDP over year 1 divided by the mean change in federal purchases, for purchases raised by 1% of GDP for 8 quarters, with the inertial Taylor rule and the surplus-ratio tax rule. The multiplier falls with the size of the rise: 0.81 for 0.1% of GDP. Ramey's abstract gives one range, with no horizon, financing or monetary regime, so the match on those is loose. Only the abstract was opened."
     },
     {
       "id": "purchases_multiplier_cbo",
       "role": "held_out",
-      "value": 1.0373,
+      "value": 1.0275,
       "unit": "dollars of real GDP per dollar of purchases",
       "interval": null,
       "benchmark": {
