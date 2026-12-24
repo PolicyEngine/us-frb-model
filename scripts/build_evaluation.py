@@ -144,7 +144,19 @@ def unemployment_note() -> str:
     site = load("results/site_numbers.json")
     (start,) = re.findall(r"\((\d{4}Q[1-4])\)", site["source"]["experiment"])
     ratio = site["lur_peak"]["value"] / LAFORTE_LUR
-    return f"From {start} unemployment responds {ratio:.2f} times as much as in the Board's run. "
+    r = load("results/unemployment_start_date.json")
+    old, new = r["by_start"]["2020Q1"], r["by_start"][start]
+    swap = r["counterfactuals"][f"{start}, leo share of 2020Q1"]
+    return (
+        f"From {start} unemployment responds {ratio:.2f} times as much as in the Board's run. "
+        "Most of the difference between the two start dates comes from one residual employment "
+        "series, leo, whose rise offsets part of the job losses: it is "
+        f"{100 * old['leo_share_of_lf']:.1f}% of the labour force "
+        "at the unemployment peak in the 2020Q1 run and "
+        f"{100 * new['leo_share_of_lf']:.1f}% in the {start} run. With the 2020Q1 share the "
+        f"{start} run gives {swap['ratio_to_laforte']:.2f} times "
+        "(results/unemployment_start_date.md). "
+    )
 
 
 def multiplier(monetary: str, fiscal: str) -> dict:

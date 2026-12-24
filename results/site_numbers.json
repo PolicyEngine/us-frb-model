@@ -1,34 +1,34 @@
 {
   "source": {
-    "shock": "tests/data/vendor_shock_2026q1_2030q4.csv",
+    "shock": "tests/data/vendor_shock_2026q3_2031q2.csv",
     "baseline": "vendor/data_only_package/LONGBASE.TXT",
-    "experiment": "+1pp one-quarter add-factor to rffintay (2026Q1), inertial Taylor rule, VAR expectations, dfpdbt=0 dfpsrp=1"
+    "experiment": "+1pp one-quarter add-factor to rffintay (2026Q3), inertial Taylor rule, VAR expectations, dfpdbt=0 dfpsrp=1"
   },
   "rff_impact": 1.0001,
   "xgdp_trough_pct": {
-    "value": -0.5554,
-    "quarter": "2027Q4"
-  },
-  "xgap2_trough": {
-    "value": -0.5042,
-    "quarter": "2027Q3"
-  },
-  "lur_peak": {
-    "value": 0.2758,
-    "quarter": "2028Q1"
-  },
-  "picxfe_trough": {
-    "value": -0.0336,
-    "quarter": "2027Q4"
-  },
-  "core_pce_4q_trough": {
-    "value": -0.0341,
+    "value": -0.5522,
     "quarter": "2028Q2"
   },
+  "xgap2_trough": {
+    "value": -0.5027,
+    "quarter": "2028Q1"
+  },
+  "lur_peak": {
+    "value": 0.2811,
+    "quarter": "2028Q3"
+  },
+  "picxfe_trough": {
+    "value": -0.034,
+    "quarter": "2028Q2"
+  },
+  "core_pce_4q_trough": {
+    "value": -0.0345,
+    "quarter": "2028Q4"
+  },
   "wage_bill_2027_pct": {
-    "pl_pct": -0.0763,
-    "lhp_pct": -0.5706,
-    "pl_plus_lhp": -0.647,
-    "exact_product": -0.6465
+    "pl_pct": -0.04,
+    "lhp_pct": -0.4719,
+    "pl_plus_lhp": -0.5119,
+    "exact_product": -0.5117
   }
 }

@@ -7,11 +7,11 @@ band it is compared with. The site (and its drift canaries) can read GDP,
 unemployment, inflation and the funds rate from here instead of re-deriving
 them.
 
-Experiments (VAR expectations, demo fiscal configuration, 2026Q1-2030Q4):
+Experiments (VAR expectations, demo fiscal configuration, 2026Q3-2031Q2):
 
-    monetary    +100bp one-quarter add-factor to rffintay (2026Q1), inertial
+    monetary    +100bp one-quarter add-factor to rffintay (2026Q3), inertial
                 Taylor rule. No solve: the committed pyfrbus reference path
-                (tests/data/vendor_shock_2026q1_2030q4.csv) against LONGBASE,
+                (tests/data/vendor_shock_2026q3_2031q2.csv) against LONGBASE,
                 exactly as scripts/site_numbers.py.
     purchases   +1% of baseline real GDP in egfe for 8 quarters
     transfers   +1% of baseline real GDP in gtr for 8 quarters
@@ -25,7 +25,7 @@ PCE inflation, annualized q/q, pp), core_pce_4q (four-quarter core PCE
 inflation from the pcxfe level, pp).
 
 The October 2026 LONGBASE has history through 2026Q2, so these shocks start
-two quarters before the data edge (VALIDATION.md, "Data vintage and the
+in the first projected quarter (VALIDATION.md, "Data vintage and the
 window").
 
 Usage:
@@ -48,11 +48,12 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 import benchmark_multipliers as bm  # noqa: E402
 import inflation_transmission as it  # noqa: E402
+import scenarios  # noqa: E402
 
 from frbus import load_data  # noqa: E402
 
 LONGBASE = REPO / "vendor" / "data_only_package" / "LONGBASE.TXT"
-SHOCK = REPO / "tests" / "data" / "vendor_shock_2026q1_2030q4.csv"
+SHOCK = REPO / "tests" / "data" / scenarios.reference_name()
 VARIABLES = ("rff", "xgdp_pct", "lur", "xgap2", "picxfe", "core_pce_4q")
 DECIMALS = 6
 
@@ -161,9 +162,9 @@ def scorecard(experiments: dict, peg: dict) -> list[dict]:
             )
         )
     # The unemployment peak depends on the start date (1.04x Laforte on
-    # Laforte's own 2020Q1 design, 1.26x from 2026Q1, up to 1.38x from 2035Q1;
+    # Laforte's own 2020Q1 design, 1.28x from 2026Q3, up to 1.38x from 2035Q1;
     # VALIDATION.md). It is compared with Laforte only on Laforte's design, so
-    # this 2026Q1 row carries the sanity range of the start dates after
+    # this 2026Q3 row carries the sanity range of the start dates after
     # Laforte's (observed 1.07-1.38x over two vintages), not a published band.
     pub = LAFORTE_2018["lur"]
     lo, hi = it.LATER_START_LUR_RANGE
@@ -205,9 +206,9 @@ def compute(longbase: pd.DataFrame, shock: pd.DataFrame) -> dict:
     experiments: dict = {}
     mp = monetary_paths(longbase, shock)
     experiments["monetary"] = {
-        "description": "+100bp one-quarter add-factor to rffintay (2026Q1), inertial "
+        "description": f"+100bp one-quarter add-factor to rffintay ({scenarios.START}), inertial "
         "Taylor rule, VAR expectations, dfpdbt=0 dfpsrp=1; pyfrbus reference path "
-        "(tests/data/vendor_shock_2026q1_2030q4.csv) against LONGBASE",
+        f"(tests/data/{scenarios.reference_name()}) against LONGBASE",
         "summary": summarise(mp, -1),
         "paths": mp,
     }
@@ -220,7 +221,8 @@ def compute(longbase: pd.DataFrame, shock: pd.DataFrame) -> dict:
         r = bm.run(longbase, inst, "taylor", "srp", paths=True)
         fp = fiscal_paths(longbase, r)
         experiments[inst] = {
-            "description": f"{label} for 8 quarters (2026Q1-2027Q4), inertial Taylor "
+            "description": f"{label} for 8 quarters "
+            f"({scenarios.START}-{scenarios.SHOCK_END}), inertial Taylor "
             "rule, demo surplus rule, VAR expectations (scripts/benchmark_multipliers.py)",
             "multiplier": {n: round(float(v), 4) for n, v in r["multiplier"].items()},
             "summary": summarise(fp, +1),
@@ -234,8 +236,8 @@ def compute(longbase: pd.DataFrame, shock: pd.DataFrame) -> dict:
         }
     return {
         "description": "Quarterly deviations from baseline for the site's FRB/US "
-        "experiments, October 2026 LONGBASE (history through 2026Q2, so 2026Q1 "
-        "shocks start two quarters before the data edge). Units: rff, lur, xgap2, "
+        "experiments, October 2026 LONGBASE (history through 2026Q2; shocks "
+        "start in 2026Q3, the first projected quarter). Units: rff, lur, xgap2, "
         "picxfe, core_pce_4q in pp; xgdp_pct in % of baseline.",
         "baseline": str(LONGBASE.relative_to(REPO)),
         "quarters": quarters,
@@ -266,7 +268,7 @@ def render(r: dict) -> str:
         )
     out += [
         "",
-        "## Real GDP and unemployment, annual means",
+        "## Real GDP and unemployment, four-quarter means from the shock",
         "",
         "| experiment | GDP yr 1 (%) | GDP yr 2 (%) | GDP yr 3 (%) | unemployment yr 1 (pp) "
         "| yr 2 | yr 3 | peak GDP (%) | peak unemployment (pp) |",

@@ -55,7 +55,7 @@ def test_committed_file_is_current(capsys):
 
 def test_check_mode_fails_on_a_stale_file(tmp_path, monkeypatch, capsys):
     stale = tmp_path / "evaluation.json"
-    stale.write_text((REPO / "results" / "evaluation.json").read_text().replace("0.2758", "0.22"))
+    stale.write_text((REPO / "results" / "evaluation.json").read_text().replace("0.2811", "0.22"))
     monkeypatch.setattr(be, "OUT", stale)
     assert be.main(["--check"]) == 1
 
@@ -103,9 +103,9 @@ def test_the_board_figures_are_in_the_quoted_table_row():
 
 # Ratio to the Board's figure: the published window, then the Board's 2020Q1 start.
 TIGHTENING_RATIOS = {
-    "tightening_100bp_core_pce": (0.97, 0.96),
-    "tightening_100bp_output_gap": (1.04, 0.97),
-    "tightening_100bp_unemployment": (1.26, 1.04),
+    "tightening_100bp_core_pce": (0.99, 0.96),
+    "tightening_100bp_output_gap": (1.03, 0.97),
+    "tightening_100bp_unemployment": (1.28, 1.04),
 }
 
 

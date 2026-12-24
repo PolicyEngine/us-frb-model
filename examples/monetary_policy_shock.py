@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parents[1]
 data = load_data(str(REPO / "vendor" / "data_only_package" / "LONGBASE.TXT"))
 model = Frbus(str(REPO / "vendor" / "pyfrbus_package" / "models" / "model.xml"))
 
-start, end = pd.Period("2026Q1"), pd.Period("2030Q4")
+start, end = pd.Period("2026Q3"), pd.Period("2031Q2")
 
 # Standard configuration: surplus-ratio targeting for fiscal policy
 data.loc[start:end, "dfpdbt"] = 0

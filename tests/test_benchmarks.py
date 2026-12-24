@@ -1,7 +1,7 @@
 """Benchmark gates: fiscal closures and the 2022-23 tightening (slow suite).
 
 Sources and conversions are in docs/benchmarks.md. Only ranges that come
-from a published TABLE, converted to this repo's sustained-shock calendar-year
+from a published TABLE, converted to this repo's sustained-shock yearly
 definition, are used as gates; chart readings (Coenen et al.) are reported
 there but never gated.
 

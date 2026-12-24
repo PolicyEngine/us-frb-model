@@ -1,6 +1,6 @@
 """Gate: the committed vendor reference has not drifted from the vendor package.
 
-``tests/data/vendor_shock_2026q1_2030q4.csv`` is a fixed anchor for the
+Each ``tests/data/vendor_shock_*.csv`` is a fixed anchor for the
 cross-validation gate (VALIDATION.md, Test 2). Because it is committed, it
 could in principle go stale relative to what ``vendor/pyfrbus_package``
 actually produces. This script compares the committed anchor against a
@@ -29,17 +29,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scenarios import reference_name  # noqa: E402
+
 _DATA = Path(__file__).resolve().parents[1] / "tests" / "data"
 
 
 def _committed_path() -> Path:
     mce = os.environ.get("VENDOR_MCE")
-    if mce:  # MCE references, scripts/generate_vendor_mce_reference.sh
-        return _DATA / f"vendor_shock_mce_{mce.replace('+', '_')}_2026q1_2030q4.csv"
-    scenario = os.environ.get("VENDOR_SCENARIO", "monetary")
-    if scenario == "monetary":
-        return _DATA / "vendor_shock_2026q1_2030q4.csv"
-    return _DATA / f"vendor_shock_{scenario}_2026q1_2030q4.csv"
+    # MCE references come from scripts/generate_vendor_mce_reference.sh
+    return _DATA / reference_name(os.environ.get("VENDOR_SCENARIO", "monetary"), mce)
 
 
 COMMITTED = _committed_path()

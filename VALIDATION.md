@@ -4,21 +4,21 @@ This implementation is validated against the Federal Reserve's own `pyfrbus`
 (vendor/pyfrbus_package) and the October 2026 LONGBASE data vintage (the Board's
 data package of 13 October 2026; `vendor/README.md`). Tests 1–4
 and the scenario sweep use the VAR (backward-looking expectations) model over
-**2026Q1–2030Q4** with the standard demo fiscal configuration
+**2026Q3–2031Q2** with the standard demo fiscal configuration
 (`dfpdbt = 0`, `dfpsrp = 1` where shocked). Test 5 covers the opt-in
 model-consistent expectations solve.
 
 **Data vintage and the window.** The October 2026 vintage's history runs
-through 2026Q2 (`HISTDATA.TXT`), so 2026Q1 and 2026Q2 are realised data, not
-projection, and every 2026Q1 shock starts two quarters before the data edge.
-That is mechanically valid (a shock perturbs the tracked baseline, whatever it
-is), and the window is kept so that results stay comparable with the April 2026
-vintage, which every number here used until 16 November 2026. Moving the window
-to the first projected quarter (2026Q3) is a separate follow-up. The model
-(`model.xml`) did not change; the change of vintage moved the purchases
-multiplier from 0.725 to 0.747 and the 100bp unemployment peak from 0.258 to
-0.276pp, and left the core PCE response at −0.034pp. Where a figure below is
-still from the April 2026 vintage, it says so.
+through 2026Q2 (`HISTDATA.TXT`), so every shock starts in the first projected
+quarter, 2026Q3. One pair of constants in `scripts/scenarios.py` sets the
+window for the tests, the pyfrbus references and `results/`. Until 24 December
+2026 the window was 2026Q1–2030Q4, which started two quarters inside the
+history. The move changed no equation, coefficient or tolerance. It moved the
+year-1 purchases multiplier from 0.747 to 0.737, the 100bp unemployment peak
+from 0.276 to 0.281pp and the real GDP trough from −0.555% to −0.552%.
+"Year N" below means the Nth four quarters from the shock, which is no longer
+a calendar year. Where a figure is still from the 2026Q1 window or from the
+April 2026 vintage, it says so.
 
 Tests 1–3 run as pytest gates (`tests/test_tracking.py`, `tests/test_shock.py`).
 
@@ -55,7 +55,7 @@ not be quoted as if it were.** The agreement is true by construction:
    largest is 8.7e-19. Newton converges without moving.
 3. The residual is therefore floating-point non-associativity of
    `A - (A - B) - B` in re-evaluating the equations, not solver accuracy and
-   not economics. 5,425 of the 5,680 compared cells are bit-identical; only 255
+   not economics. 5,403 of the 5,680 compared cells are bit-identical; only 277
    differ at all. (The 282-of-284 count in point 2 is from the April 2026
    vintage.)
 
@@ -64,6 +64,8 @@ The decisive demonstration is gated in
 scrambling the baseline by multiplying every endogenous series by an
 independent random factor in [0.5, 1.5] — destroying every accounting identity
 and every estimated relation in the model — still passes the identical gate:
+
+(The second and third rows are from the 2026Q1 window.)
 
 | baseline handed to `init_trac` | max abs | max rel | passes the gate? |
 |---|---|---|---|
@@ -82,9 +84,9 @@ with `pytest tests/test_tracking.py`.
 ## Test 2 — cross-validation against vendor pyfrbus
 
 The identical experiment — `init_trac` then a 100bp shock to `rffintay_aerr`
-in 2026Q1 (vendor `demos/example1.py`) — was run in both implementations and
+in 2026Q3 (vendor `demos/example1.py`) — was run in both implementations and
 all 284 endogenous variables compared over all 20 quarters. The vendor
-reference (`tests/data/vendor_shock_2026q1_2030q4.csv`) was produced by the
+reference (`tests/data/vendor_shock_2026q3_2031q2.csv`) was produced by the
 Fed's pyfrbus running in a separate Python 3.11 venv with its Newton solver at
 `xtol=1e-8`; regenerate it with `scripts/generate_vendor_reference.sh`, which
 documents the (out-of-repo) patches needed to run the vendor package on modern
@@ -96,24 +98,24 @@ and pin `pandas<2`.
 
 | metric | value | gate |
 |---|---|---|
-| max abs difference, all 284 endos × 20 quarters | 1.4e-8 | < 1e-6 |
-| max relative difference (denominator clipped at 1e-8) | 9.5e-9 | < 1e-6 |
+| max abs difference, all 284 endos × 20 quarters | 1.0e-8 | < 1e-6 |
+| max relative difference (denominator clipped at 1e-8) | 2.4e-10 | < 1e-6 |
 
 Key outputs:
 
 | variable | max abs diff | max rel diff |
 |---|---|---|
-| xgdp | 7.7e-10 | 2.9e-14 |
-| pcpi | 2.8e-12 | 7.5e-15 |
-| picxfe | 1.6e-13 | 7.2e-14 |
-| lur | 1.6e-12 | 3.8e-13 |
-| rff | 1.7e-12 | 5.3e-13 |
+| xgdp | 5.3e-10 | 1.9e-14 |
+| pcpi | 8.5e-13 | 2.4e-15 |
+| picxfe | 1.4e-13 | 7.4e-14 |
+| lur | 1.2e-12 | 2.7e-13 |
+| rff | 9.9e-13 | 3.1e-13 |
 
-Worst variables: in absolute terms the wage-level series (wpsn 1.4e-8, wps
-9.8e-9, levels of order 1e2–1e4); in relative terms near-zero gap terms (dpadj
-9.5e-9, xgap 2.4e-10, zgapc2 1.1e-10). These reflect the two solvers'
-respective step tolerances, not a semantic difference. (On the April 2026
-vintage the monetary case gave 6.0e-9 abs / 4.9e-8 rel, worst zgap05. With the vendor at its default looser tolerances (`scipy.optimize.root`,
+Worst variables: in absolute terms the wage-level series (wpsn 1.0e-8, wps
+7.1e-9, levels of order 1e2–1e4); in relative terms near-zero gap terms (xgap
+2.4e-10, xgap2 2.4e-10, zgapc2 9.2e-11). These reflect the two solvers'
+respective step tolerances, not a semantic difference. (On the 2026Q1 window
+the monetary case gave 1.4e-8 abs / 9.5e-9 rel. On the April 2026 vintage it gave 6.0e-9 abs / 4.9e-8 rel, worst zgap05. With the vendor at its default looser tolerances (`scipy.optimize.root`,
 xtol 1e-6), the max abs difference is ~1.7e-5, again concentrated in zgap05.)
 
 ### Test 2a — additional like-for-like scenario gates
@@ -126,9 +128,9 @@ all 20 quarters, gates < 1e-6 abs and rel (`tests/test_shock.py`):
 
 | scenario | shock | max abs diff | max rel diff |
 |---|---|---|---|
-| `fiscal_egfe` | +1% `egfe_aerr` (federal expenditures) | 9.5e-9 | 1.1e-9 |
-| `tax_trp` | +2pp `trp_aerr` (personal tax rate) | 2.0e-8 | 1.5e-8 |
-| `taylor_noninertial` | +100bp `rfftay_aerr` under `dmptay=1, dmpintay=0` | 1.9e-8 | 1.7e-9 |
+| `fiscal_egfe` | +1% `egfe_aerr` (federal purchases) | 1.3e-8 | 1.5e-8 |
+| `tax_trp` | +2pp `trp_aerr` (personal tax rate) | 1.1e-8 | 6.9e-11 |
+| `taylor_noninertial` | +100bp `rfftay_aerr` under `dmptay=1, dmpintay=0` | 3.1e-8 | 9.9e-10 |
 
 Regenerate any reference with
 `scripts/generate_vendor_reference.sh <out.csv> <scenario>`; the
@@ -142,14 +144,15 @@ ships pyfrbus 1.1.1 (2026-02-05), so the check above was repeated against that
 release to confirm the agreement is not an artifact of one old version. The
 model definition is unchanged between the two — `models/model.xml` is
 byte-identical, and both runs use the same LONGBASE — so this isolates solver
-differences. Rerun on the October 2026 vintage on 16 November 2026. The
+differences. Run on the October 2026 vintage and the 2026Q1 window on 16 November 2026; not
+rerun on the 2026Q3 window. The
 1.1.1 release needs none of the patches listed above: `scikit-umfpack` is now an
 optional import with a `splu` fallback, pandas is pinned `>=2.1,<3`, and the
 symengine Max/Min issue no longer bites.
 
 | comparison (284 endos × 20 quarters) | max abs | max rel |
 |---|---|---|
-| ours vs pyfrbus 1.0.0 (the committed reference) | 1.4e-8 | 9.5e-9 |
+| ours vs pyfrbus 1.0.0 | 1.4e-8 | 9.5e-9 |
 | ours vs pyfrbus 1.1.1 | 1.8e-8 | 3.6e-8 |
 | pyfrbus 1.1.1 vs pyfrbus 1.0.0 | 1.4e-8 | 2.6e-8 |
 
@@ -190,8 +193,8 @@ the same system whatever the vendor's Jacobian did on the way.
 | property | value | sanity band asserted (`tests/test_shock.py::test_monetary_irf_economic_sanity`) |
 |---|---|---|
 | rff impact response | +1.000 pp | 0.8 to 1.2 pp |
-| xgdp trough | −0.56% (2027Q4) | −1.2% to −0.2%, 3 to 15 quarters after the shock |
-| lur peak | +0.28 pp (2028Q1) | 0.1 to 0.6 pp |
+| xgdp trough | −0.55% (2028Q2) | −1.2% to −0.2%, 3 to 15 quarters after the shock |
+| lur peak | +0.28 pp (2028Q3) | 0.1 to 0.6 pp |
 | picxfe trough | −0.034 pp | −0.15 to −0.005 pp |
 
 The bands are wide sanity ranges chosen by this repo. They are not published
@@ -204,20 +207,20 @@ simulations" (output gap −0.4 to −0.53pp, unemployment +0.22pp, core
 inflation −0.03 to −0.13pp). The comparison with published numbers is that
 table and the Laforte gate, not this one.
 
-Two internal-coherence cross-checks on the same run (recomputed 2026-11-16 on
-the October 2026 vintage):
+Two internal-coherence cross-checks on the same run (recomputed 2026-12-24 on
+the 2026Q3 window):
 
-* **Okun's law.** The output trough (−0.555%, 2027Q4) and the unemployment peak
-  (+0.276pp, 2028Q1) are one quarter apart, and their ratio is 2.01 —
+* **Okun's law.** The output trough (−0.552%, 2028Q2) and the unemployment peak
+  (+0.281pp, 2028Q3) are one quarter apart, and their ratio is 1.96 —
   right on the conventional Okun coefficient of ~2. (April 2026 vintage:
   −0.551% and +0.258pp, both 2027Q4, ratio 2.13.) The two blocks are
   estimated separately, so this is a real consistency check.
 * **Inflation vs the price level.** Core inflation `picxfe` is an *annualized
   quarterly* rate (its equation is `400*log(...)`), so a sustained −0.03pp
   should cumulate to roughly −0.03 × 5 years ≈ −0.15% on the price level by
-  2030Q4. Observed `pcpi` deviation: −0.135%. Consistent.
-* The funds rate crosses **below** baseline from 2028Q1 (−0.26pp trough in
-  2029Q3): the rule reverses as the output gap and inflation undershoot. That
+  2031Q2. Observed `pcpi` deviation: −0.137%. Consistent.
+* The funds rate crosses **below** baseline from 2028Q3 (−0.26pp trough in
+  2030Q1): the rule reverses as the output gap and inflation undershoot. That
   is the expected closed-loop behaviour, not drift.
 
 The inflation response is small in absolute terms (−0.034pp at trough for a
@@ -242,14 +245,14 @@ experiment under VAR expectations:
 
 | response, 100bp funds-rate shock | ours | **Laforte 2018 FEDS Note, Fig. 2, new (post-2018) model — like-for-like** | 2014 FEDS Note, Figure 1 notes (pre-2018 model) | 2013 price–wage note, Figure 3 (Bayesian 85-12, read off the chart; pre-2018 model) |
 |---|---|---|---|---|
-| output gap (`xgap2`), trough | −0.50pp (2027Q3, quarter 7) | −0.486pp (quarter 8) | "maximum decline of 0.4 percentage point" | ≈ −0.53pp, about 6 quarters after the shock |
-| inflation, trough | −0.034pp (`picxfe`, 2027Q4); −0.034pp four-quarter core PCE (2028Q2) | −0.0345pp core PCE (quarter 8); previous model −0.062pp | "below baseline by as much as 0.08 percentage point" | ≈ −0.08pp four-quarter core PCE (ML 85-07: ≈ −0.13pp) |
-| funds rate | +1.00pp, then −0.26pp undershoot (2029Q3) | +1.00pp, undershoot −0.27pp | "initially rises 1 percentage point … gradually returns" | +1.0pp, undershoot ≈ −0.3pp |
-| output gap duration | below baseline through 2030Q4 | turns positive in quarter 22 (2025Q2) | "below baseline for five or six years" | returns to zero after about 3½ years, then overshoots |
+| output gap (`xgap2`), trough | −0.50pp (2028Q1, quarter 7) | −0.486pp (quarter 8) | "maximum decline of 0.4 percentage point" | ≈ −0.53pp, about 6 quarters after the shock |
+| inflation, trough | −0.034pp (`picxfe`, 2028Q2); −0.0345pp four-quarter core PCE (2028Q4) | −0.0345pp core PCE (quarter 8); previous model −0.062pp | "below baseline by as much as 0.08 percentage point" | ≈ −0.08pp four-quarter core PCE (ML 85-07: ≈ −0.13pp) |
+| funds rate | +1.00pp, then −0.26pp undershoot (2030Q1) | +1.00pp, undershoot −0.27pp | "initially rises 1 percentage point … gradually returns" | +1.0pp, undershoot ≈ −0.3pp |
+| output gap duration | below baseline through 2031Q2 | turns positive in quarter 22 (2025Q2) | "below baseline for five or six years" | returns to zero after about 3½ years, then overshoots |
 
 #### Laforte's own design, and the unemployment peak by start date
 
-The table above shocks in 2026Q1 with the demo settings; Laforte shocked in
+The table above shocks in 2026Q3 with the demo settings; Laforte shocked in
 2020Q1 with the Board's `programs/pings.prg` settings (no ZLB, no thresholds,
 `rstar` fixed). The same ping on that design (`results/inflation_transmission.json`,
 `ping_sweep_fed_pings_settings`, 40 quarters) is the like-for-like comparison,
@@ -261,8 +264,8 @@ all three within 10%):
 |---|---|---|---|---|---|---|
 | **2020Q1 (Laforte's date)** | **−0.0330 (q9)** | **0.96** | **−0.471 (q8)** | **0.97** | **+0.228 (q9)** | **1.04** |
 | 2024Q1 | −0.0331 | 0.96 | −0.482 | 0.99 | +0.246 | 1.12 |
-| 2026Q1 (published window) | −0.0336 | 0.98 | −0.504 | 1.04 | +0.276 | 1.26 |
-| 2026Q3 | −0.0340 | 0.99 | −0.503 | 1.03 | +0.281 | 1.28 |
+| 2026Q1 | −0.0336 | 0.98 | −0.504 | 1.04 | +0.276 | 1.26 |
+| 2026Q3 (published window) | −0.0340 | 0.99 | −0.503 | 1.03 | +0.281 | 1.28 |
 | 2028Q1 | −0.0344 | 1.00 | −0.495 | 1.02 | +0.291 | 1.33 |
 | 2030Q1 | −0.0346 | 1.00 | −0.491 | 1.01 | +0.300 | 1.37 |
 | 2035Q1 | −0.0347 | 1.01 | −0.472 | 0.97 | +0.302 | 1.38 |
@@ -282,6 +285,43 @@ maximum over the start dates (`scripts/laforte_start_date_evidence.py`):
 |---|---|---|---|
 | October 2026 | 1.043–1.379× | 1.043× | 1.123× (2024Q1) to 1.379× (2035Q1) |
 | April 2026 | 1.007–1.324× | 1.007× | 1.073× (2024Q1) to 1.324× (2035Q1) |
+
+
+**Why the unemployment peak depends on the start date.** Most of the difference
+between the 2020Q1 and 2026Q3 runs is one residual series. In `model.xml` unemployment is an identity,
+`lur = 100·(1 − leh/lf)`, and employment `leh` is business jobs `lep` plus
+government jobs `leg` plus `leo`, the gap between the household survey and the
+other two. The published equation for `leo` has it rise when the output gap
+falls (coefficient −0.0164 on `xgap2(-1)`, own lag 0.757). So after a tightening
+`leo` rises by about 2.7% and offsets part of the fall in `lep`. The offset, in
+points of unemployment, is that rise times the share of `leo` in the labour
+force. The share is baseline data. At the unemployment peak it is 4.3% in the
+2020Q1 run, 2.6% in the 2026Q3 run and 0.8% in the 2035Q1 run; at the start
+quarters of the first two it is 5.45% and 4.18%. In the October 2026 baseline it
+falls to a low of 0.75% in 2038Q4 and then rises.
+
+`scripts/unemployment_start_date.py` (`results/unemployment_start_date.md`)
+tests this by changing baseline data only:
+
+| run | `leo` share of labour force | unemployment peak | × Laforte |
+|---|---|---|---|
+| 2020Q1 | 4.3% | +0.228 | 1.04 |
+| 2020Q1 with the 2026Q3 share | 2.5% | +0.263 | 1.20 |
+| 2026Q3 | 2.6% | +0.281 | 1.28 |
+| 2026Q3 with the 2020Q1 share | 4.3% | +0.242 | 1.11 |
+| 2026Q3 with unemployment 1pp higher | 2.6% | +0.281 | 1.28 |
+
+The share accounts for 73% of the difference between the two dates measured
+from 2026Q3 and 67% measured from 2020Q1. The larger fall in business jobs
+(+0.41pp against +0.38pp), which goes with the larger output gap, works in the
+same direction. The starting unemployment rate does not matter. The labour-force
+term is not a cause either: it lowers the peak by slightly more in 2026Q3
+(−0.064pp against −0.052pp). This explains the gap and does not
+remove it: the baseline `leo` path is the Board's, and from 2026Q3 the response
+is still 1.28× the published one. It is also not the whole story across all start
+dates. The 2028Q1 and 2040Q1 runs both have a share of 2.0% at the unemployment
+peak, but they give 1.33× and 1.19×. The counterfactuals cover the 2020Q1 and
+2026Q3 runs only.
 
 The committed sweep is
 pinned to a fresh solve at 1e-6 (`test_committed_json_is_current`). With the
@@ -338,7 +378,7 @@ Sources:
 Reading: against the Board's own ping of the current model generation
 (Laforte 2018), the core PCE trough agrees to 0.001pp and in the same
 quarter (8). The output-gap trough agrees to 0.02pp. Unemployment peaks
-0.06pp higher here (0.04pp on the April 2026 vintage); the peak depends on the
+0.06pp higher here; the peak depends on the
 start date, so the like-for-like comparison is Laforte's own 2020Q1 design. The 2014 and 2013 publications (−0.08pp) describe the
 pre-2018 model, whose wage–price block was re-estimated in 2018. The Board's
 "previous version" column (−0.062pp) shows the same direction. So −0.034pp is
@@ -358,12 +398,12 @@ last quarter's funds rate forward):
 
 | quarters shocked | peak Δrff | when | Δrff q1..q4 | xgdp trough |
 |---|---|---|---|---|
-| 1 | +1.000 pp | 2026Q1 | 1.000, 0.823, 0.656, 0.491 | −0.56% |
-| 2 | +1.823 pp | 2026Q2 | 1.000, 1.823, 1.479, 1.148 | −1.09% |
-| 4 | **+2.971 pp** | 2026Q4 | 1.000, 1.823, 2.479, 2.971 | −2.10% |
-| 8 | +3.674 pp | 2027Q4 | (as above, then flattening) | −3.83% |
+| 1 | +1.000 pp | 2026Q3 | 1.000, 0.822, 0.655, 0.490 | −0.55% |
+| 2 | +1.822 pp | 2026Q4 | 1.000, 1.822, 1.478, 1.148 | −1.08% |
+| 4 | **+2.973 pp** | 2027Q2 | 1.000, 1.822, 2.478, 2.973 | −2.08% |
+| 8 | +3.683 pp | 2028Q2 | (as above, then flattening) | −3.80% |
 
-(October 2026 vintage, recomputed 17 November 2026.)
+(2026Q3 window, recomputed 24 December 2026.)
 
 A caller who reads "the shock is held for 4 periods" and expects a sustained
 +100bp will overstate the tightening roughly **threefold**. The same applies to
@@ -388,8 +428,8 @@ exposes, not only the monetary ones.
 `model.xml` writes it, so its unit is the unit of that equation's left-hand
 side. The table covers the nine levers PolicyEngine Macro exposes
 (PolicyEngine/macro#212). Each row is the lever's own variable after the shock
-in the second column is applied in 2026Q1 only, and after it is applied in
-each of 2026Q1–Q4 (October 2026 vintage, demo fiscal settings; pinned by
+in the second column is applied in 2026Q3 only, and after it is applied in
+each of 2026Q3–2027Q2 (October 2026 vintage, demo fiscal settings; pinned by
 `tests/test_lever_units.py`, which also asserts the left-hand sides):
 
 | lever | shock per quarter | left-hand side in `model.xml` | one quarter: q1 | one quarter: q4 | four quarters: q4 | q4 ÷ impact | real GDP, q1 |
@@ -397,12 +437,12 @@ each of 2026Q1–Q4 (October 2026 vintage, demo fiscal settings; pinned by
 | `rffintay_aerr` | 1.0 | `rffintay` (level, own lag 0.85 through `rff`) | +1.00pp | +0.49pp | **+2.97pp** | 2.97 | +0.00% |
 | `rfftay_aerr` | 1.0 | `rfftay` (level, no own lag) | +1.00pp | −0.16pp | +0.55pp | 0.55 | +0.00% |
 | `egfe_aerr` | 0.01 | `d(log(egfe))` (quarterly log growth) | +1.00% | +0.56% | **+2.90%** | 2.89 | +0.04% |
-| `egse_aerr` | 0.01 | `d(log(egse))` | +1.01% | +0.75% | **+3.71%** | 3.68 | +0.03% |
+| `egse_aerr` | 0.01 | `d(log(egse))` | +1.01% | +0.75% | **+3.71%** | 3.67 | +0.03% |
 | `trp_aerr` | 0.01 | `trp` (rate as a decimal, own lags 0.60 and 0.24) | +0.99pp | +0.34pp | **+2.33pp** | 2.34 | −0.12% |
 | `trci_aerr` | 0.01 | `trci` (rate as a decimal, own lag 0.81) | +1.00pp | +0.51pp | **+2.95pp** | 2.95 | 0.00% |
-| `ecnia_aerr` | 0.01 | `log(ecnia)` with `log(ecnia(-1))` on the right | +1.06% | +1.01% | **+4.19%** | 3.95 | +0.60% |
-| `ebfi_aerr` | 0.01 | `dlog(ebfi)` (own growth lags 0.32 and 0.19) | +1.00% | +1.79% | **+5.95%** | 5.92 | +0.12% |
-| `poil_aerr` | 10.0 | `poil` (identity, dollars per barrel) | +$10.03 | −$0.00 | +$10.00 | 1.00 | −0.02% |
+| `ecnia_aerr` | 0.01 | `log(ecnia)` with `log(ecnia(-1))` on the right | +1.06% | +1.00% | **+4.19%** | 3.96 | +0.60% |
+| `ebfi_aerr` | 0.01 | `dlog(ebfi)` (own growth lags 0.32 and 0.19) | +1.00% | +1.80% | **+5.95%** | 5.92 | +0.12% |
+| `poil_aerr` | 10.0 | `poil` (identity, dollars per barrel) | +$10.00 | −$0.00 | +$10.01 | 1.00 | −0.02% |
 
 Readings:
 
@@ -414,18 +454,20 @@ Readings:
   and the oil price is an identity. Holding `rfftay_aerr` at 1.0 for four
   quarters never takes the funds rate above +1.00pp (it is +0.55pp by q4 as
   the rule responds to the weaker economy); holding `poil_aerr` at 10 holds
-  the oil price $10 higher. A wrapper that carries the inertial rule's "+3pp"
+  the oil price $10 higher (it drifts up by 0.1% of that, because the
+  equation multiplies the real oil price by a price index that rises slightly). A wrapper that carries the inertial rule's "+3pp"
   warning onto `rfftay_aerr` is wrong for that lever.
 * **Two do not decay after a single quarter.** `ecnia` is a random walk in
   logs, so one impulse is close to a permanent +1% on consumption and +0.6% on
   real GDP: large for one unit of a lever. `ebfi` growth feeds on its own two
   lags (0.52 and 0.30, each times the 0.62 weight on that term), so one
   impulse of 0.01 is +1.0% on impact and +1.8% a year later.
-* `egfe` is 4.5% of real GDP in 2026Q1 (4.3% in nominal terms), so `0.01` on
-  `egfe_aerr` is about 0.045% of GDP on impact, with a first-quarter GDP
-  response of 0.037%.
-* `poil_aerr` is in dollars per barrel. +10 is +15% in 2026Q1, when the
-  LONGBASE price is $66.
+* `egfe` is 4.5% of real GDP in 2026Q3 (4.3% in nominal terms), so `0.01` on
+  `egfe_aerr` is 0.0452% of GDP on impact, with a first-quarter GDP response of
+  0.0373%: 0.825 dollars of GDP per dollar
+  (`test_purchases_impulse_and_impact_multiplier`).
+* `poil_aerr` is in dollars per barrel. +10 is +10% in 2026Q3, when the
+  LONGBASE price is $101 (it was +15% in 2026Q1, at $66).
 
 ## Test 4 — fiscal multipliers gated against published ranges (slow gate)
 
@@ -441,18 +483,18 @@ closure switch, and the 2022–23 tightening episode (section 4 of that file).
 The fiscal-multiplier properties previously quoted for this implementation
 were computed once and never re-checked. `tests/test_multipliers.py` now
 recomputes them on every scheduled-validation run (marked `slow`; full
-nonlinear solves over 2026Q1–2028Q4) and gates them against ranges from the
+nonlinear solves over 2026Q3–2029Q2) and gates them against ranges from the
 published literature, so a regression in the fiscal block cannot pass CI
 silently. Experiments: sustained +1%-of-GDP government purchases (`egfe`
 exogenized) and a sustained −2pp personal tax-rate cut (`trp` exogenized,
 ex-ante real revenue as denominator), VAR expectations, demo fiscal
 configuration; policy switches shared with `scripts/scenarios.py`.
 
-| multiplier (calendar-year) | value | gate | band source |
+| multiplier (Nth four quarters) | value | gate | band source |
 |---|---|---|---|
-| purchases, yr 1, inertial Taylor rule | 0.75 | 0.7–1.0 | Coenen et al. (AEJ: Macro 2012); Whalen & Reichling (CBO WP 2015-02) |
+| purchases, yr 1, inertial Taylor rule | 0.74 | 0.7–1.0 | Coenen et al. (AEJ: Macro 2012); Whalen & Reichling (CBO WP 2015-02) |
 | purchases, yr 2, funds rate pegged | 0.93 | 0.8–1.2 | Coenen et al. 2012, two-year monetary accommodation |
-| tax cut, yr 1 | 0.23 | 0.15–0.45 | regression band: CBO 2015 Table 3 gives no central value (rows 0.3–1.5 and 0.1–0.6, Fed not tightening); see below |
+| tax cut, yr 1 | 0.22 | 0.15–0.45 | regression band: CBO 2015 Table 3 gives no central value (rows 0.3–1.5 and 0.1–0.6, Fed not tightening); see below |
 | tax cut, yr 2 | 0.32 | 0.15–0.45 | as above; also gated yr2 > yr1 |
 
 The bands gate on economics, not on reproducing the exact decimals (bit-level
@@ -460,18 +502,18 @@ reproduction is Tests 1–2).
 
 ### The full purchases grid
 
-Quoting 0.75 (year 1, active rule) next to 0.93 (year 2, pegged) compares two
+Quoting 0.74 (year 1, active rule) next to 0.93 (year 2, pegged) compares two
 different experiments. The whole grid on the same sustained +1%-of-GDP `egfe`
 experiment is the informative object. The inertial-Taylor and pegged years 1–2
-were recomputed on the October 2026 vintage (16 November 2026; April 2026
-vintage in brackets); the non-inertial row and year 3 are from the April 2026
+were recomputed on the 2026Q3 window (24 December 2026; April 2026 vintage
+from 2026Q1 in brackets); the non-inertial row and year 3 are from the April 2026
 vintage (2026-08) and were not rerun:
 
 | monetary rule | year 1 | year 2 | year 3 | rff dev, yr 1 |
 |---|---|---|---|---|
-| inertial Taylor (`dmpintay=1`) | 0.747 (0.725) | 0.663 (0.643) | (0.458) | +0.24 pp (+0.23) |
+| inertial Taylor (`dmpintay=1`) | 0.737 (0.725) | 0.659 (0.643) | (0.458) | +0.24 pp (+0.23) |
 | non-inertial Taylor (`dmptay=1`) | (0.596) | (0.417) | (0.306) | (+0.59 pp) |
-| funds rate pegged | 0.792 (0.769) | 0.934 (0.905) | (1.010) | 0.000 pp |
+| funds rate pegged | 0.782 (0.769) | 0.925 (0.905) | (1.010) | 0.000 pp |
 
 Under an active rule the multiplier **decays** as policy leans against the
 stimulus, and decays faster under the non-inertial rule because that rule
@@ -543,49 +585,49 @@ the multipliers and every check value against a fresh solve to 1e-6.
 on the committed paths and perturbs single paths by 1-6% to show each kind of
 check turns red.
 
-Results (2026-11-16, October 2026 vintage):
+Results (2026-12-24, 2026Q3 window):
 
 * **Zero shock = baseline** in every family, to under 1e-8.
 * **Monetary shocks are close to linear and symmetric.** Taking 200bp against
   twice 100bp, and four times 25bp against 100bp, every response stays within
   2% of its peak. The +100bp and −100bp paths mirror each other within 4% of
-  the peak. Holding the shock longer deepens the trough: −0.56% for 1
-  quarter, −2.10% for 4 and −3.83% for 8. The 1-quarter impulse reverts: at
-  2030Q4 the output gap is at 5% of its peak.
-* **Purchases are not linear at 1% of GDP.** The year-1 multiplier is 0.933
-  for a 1%-of-GDP cut, 0.835 at −0.1%, 0.817 at +0.1%, 0.784 at +0.5%,
-  0.747 at +1% (the gated value) and 0.684 at +2% (April 2026 vintage: 0.900,
+  the peak. Holding the shock longer deepens the trough: −0.55% for 1
+  quarter, −2.08% for 4 and −3.80% for 8. The 1-quarter impulse reverts: in
+  2031Q2 the output gap is at 5% of its peak.
+* **Purchases are not linear at 1% of GDP.** The year-1 multiplier is 0.919
+  for a 1%-of-GDP cut, 0.824 at −0.1%, 0.806 at +0.1%, 0.773 at +0.5%,
+  0.737 at +1% (the gated value) and 0.676 at +2% (April 2026 vintage: 0.900,
   0.809, 0.792, 0.760, 0.725 and 0.666). The cause is the model's
   own aggregation. Final sales (`xfs`) and GDP (`xp`) add component growth in
   logs, `y·log(egfe/egfe(-1))`, and 1% of GDP is about 22% of `egfe`, so
   log(1.22) = 0.20 against −log(0.78) = 0.25. The predicted cut/rise ratio is
-  1.252 and the observed ratio is 1.250, which is gated. Linearity and
+  1.250 and the observed ratio is 1.247, which is gated. Linearity and
   symmetry are measured on the ±0.1% runs, and the same aggregation predicts
   their gaps: with a = 0.1% of GDP / egfe share (0.0450), the ±0.1% symmetry
-  gap is (−log(1−a) − log(1+a)) / log(1+a) = 0.0225 (measured 0.0222) and the
-  0.1% → 0.5% linearity gap is 1 − log(1+5a) / (5 log(1+a)) = 0.0412
-  (measured 0.0408). Both are gated within 3% of the prediction, so a gap that
+  gap is (−log(1−a) − log(1+a)) / log(1+a) = 0.0223 (measured 0.0220) and the
+  0.1% → 0.5% linearity gap is 1 − log(1+5a) / (5 log(1+a)) = 0.0409
+  (measured 0.0405). Both are gated within 3% of the prediction, so a gap that
   grows or shrinks is caught; a gap near the old flat 5% bound is the
-  aggregation, not a near-miss. The small-shock multiplier is about **0.83**
-  (0.80 on the April 2026 vintage). The published 0.75 belongs to the
+  aggregation, not a near-miss. The small-shock multiplier is about **0.82**
+  (0.80 on the April 2026 vintage). The published 0.74 belongs to the
   1%-of-GDP design and should be quoted with it.
 * **Transfers** have a year-1 multiplier of 0.28 and a year-2 multiplier of
   0.31, linear and symmetric. This is below purchases in both years, which is
   gated. CBO's 0.4–2.1 for transfers to individuals (Feb 2015, Table 3) is a
   Fed-not-tightening range, so comparing it with this active-rule 0.28 mixes
-  regimes. On matched comparisons the model is still below: 0.321 with the
+  regimes. On matched comparisons the model is still below: 0.319 with the
   funds rate pegged and the fiscal rule off, against 0.4–2.1; and 0.28 against
   0.36–1.52 derived from CBO's typical-Fed-response path. See
   [docs/benchmarks.md](docs/benchmarks.md), which sources every benchmark to
   a table and page, converts CBO's quarterly path to this repo's
   sustained-shock definition, and shows the fiscal closure explains only
   ~0.02 of the year-1 gap.
-* **Tax cuts** have a year-1 multiplier of 0.23 and a year-2 multiplier of
+* **Tax cuts** have a year-1 multiplier of 0.22 and a year-2 multiplier of
   0.32 at every size from 1 to 4pp, linear and symmetric. These match Test 4.
 * **Fiscal reversion.** After an 8-quarter purchases or transfers shock ends,
-  output undershoots in 2030 by about 45% of the peak. The funds rate is still
+  output undershoots in the last four quarters by about 45% of the peak. The funds rate is still
   above baseline, and it is the inertial rule's overshoot that comes back. The
-  tax-cut shock leaves 7% of its peak (6.8%). The check only requires the 2030
+  tax-cut shock leaves 7% of its peak (6.5%). The check only requires the last-year
   deviation to stay under 50% of the peak, so this property is reported more
   than gated.
 
@@ -664,7 +706,11 @@ of this implementation produces the gap. It splits as follows (issue #29).
   movement in the inputs in 2026Q2.
 
 The published −1.65pp and −0.65pp stand as the record against the data
-available in August 2026. The October-history figures above are pinned in
+available in August 2026. That file is frozen. The score on revised data, for all
+four series, is a second record beside it:
+`backtests/longbase_2026-04_vs_outturns_rev-2026-10.md`
+(`scripts/score_april_revised.py`). GDP growth moves most after core PCE: the
+errors go from +0.33 and +0.91pp to −0.07 and +0.19pp. The October-history figures above are pinned in
 `tests/test_backtest.py::test_core_pce_2026q1_miss_is_a_price_equation_residual`.
 The April-vintage figures come from `LONGBASE.TXT` at commit `2b62608^`; that
 file is no longer vendored, so they are a recorded run (26 Nov 2026), not a
@@ -690,26 +736,28 @@ the 1e-6 gate); with it, `wp` matches like the other modes. VAR solves never
 use `ftol` (`tests/test_mce.py::test_var_solver_defaults_unchanged`).
 
 **Against the Board's pyfrbus (hard gate).** 100bp shock (`rffintay_aerr` +1
-in 2026Q1, demo fiscal configuration), 2026Q1–2030Q4, all 284 endogenous
+in 2026Q3, demo fiscal configuration), 2026Q3–2031Q2, all 284 endogenous
 variables. Committed references come from
 `scripts/generate_vendor_mce_reference.sh` (the Board's pyfrbus with
 `mce=...`, Newton at `xtol=1e-8`), and the `vendor-mce-reference` CI job
 regenerates them fresh on every PR, for all four modes. Under `wp` the
 vendor's Newton steps crawl at ~1.3e-8 and it raises at its default 50
-iterations, so the committed `wp` reference is generated with
+iterations, so the `wp` reference is generated with
 `maxiter=2000`. Getting under 1e-8 depends on the hardware (about 50 seconds
-on one CI runner, over five minutes on another), and stopping at `xtol` 3e-8
-or 1e-7 moves the solution by < 1e-8, so the CI regeneration for `wp` stops
-the vendor at 3e-8. The gate on this implementation stays 1e-6.
+on one CI runner, over five minutes on another), and on the 2026Q1 window
+stopping at `xtol` 3e-8 or 1e-7 moved the solution by < 1e-8. So the committed
+`wp` reference and its CI regeneration both stop the vendor at 3e-8. On the
+2026Q3 window this implementation is within 9.7e-9 of that reference. The gate on this implementation stays 1e-6.
 
 | mode | max abs diff | max rel diff | worst cell |
 |---|---|---|---|
-| mcap | 2.3e-9 | 1.6e-9 | wpsn 2030Q2 |
-| wp | 9.0e-9 | 3.5e-8 | wpsn 2029Q3 |
-| mcap+wp | 1.4e-9 | 3.2e-8 | wpon 2030Q4 |
-| all | 2.1e-9 | 8.6e-9 | wpsn 2030Q4 |
+| mcap | 1.4e-9 | 3.8e-10 | wpsn 2031Q2 |
+| wp | 9.7e-9 | 9.8e-11 | wpsn 2029Q2 |
+| mcap+wp | 7.1e-10 | 1.4e-10 | wpsn 2026Q3 |
+| all | 1.5e-9 | 3.3e-11 | wpsn 2031Q2 |
 
-(October 2026 vintage. On the April 2026 vintage: 2.3e-9, 1.5e-8, 1.7e-9 and
+(2026Q3 window. On the 2026Q1 window: 2.3e-9, 9.0e-9, 1.4e-9 and 2.1e-9 abs. On the
+April 2026 vintage: 2.3e-9, 1.5e-8, 1.7e-9 and
 1.2e-9 abs. Before the extra Newton step, mcap was 9.9e-10 and wp failed at 1.3e-4.)
 
 Gate tolerance 1e-6 abs and rel, the same as Test 2.
@@ -827,10 +875,10 @@ pass.
 
 | job | gate |
 |---|---|
-| `correctness-gates` | Test 1 (< 1e-8 abs, < 1e-10 rel), Test 2 vs the committed reference (< 1e-6 abs and rel), Test 3, the Test 4 fiscal multipliers, the scenario sweep, the benchmark grid and the 2022–23 episode, inflation transmission (including the Laforte VAR gates and the committed-JSON-is-current checks) and Test 5 (MCE against the committed pyfrbus references and the two Laforte Fig. 11 runs), as separate steps, so a failure names the broken invariant |
+| `correctness-gates` | Test 1 (< 1e-8 abs, < 1e-10 rel), Test 2 vs the committed reference (< 1e-6 abs and rel), Test 3, the Test 4 fiscal multipliers, the scenario sweep, the benchmark grid and the 2022–23 episode, inflation transmission (including the Laforte VAR gates and the committed-JSON-is-current checks), the start-date finding for unemployment and Test 5 (MCE against the committed pyfrbus references and the two Laforte Fig. 11 runs), as separate steps, so a failure names the broken invariant |
 | `vendor-reference` | Re-runs the Fed's pyfrbus from `vendor/pyfrbus_package` in a throwaway venv and gates this implementation against that **freshly generated** solution, not just the committed CSV; then `scripts/check_reference_drift.py` checks the committed anchor still matches the vendor package (< 1e-6 abs, < 1e-5 rel, an order of magnitude above the ~1.4e-8 build-to-build noise floor documented in Test 2b) |
 | `vendor-mce-reference` | The same for Test 5: the Board's pyfrbus with `mce=...` for each of the four modes, this implementation's stacked solve against that fresh solution (< 1e-6), and the drift check on the committed MCE anchors |
-| `long-solve-currentness` | Re-runs each long-solve script (`expectations_comparison.py`, `--matched`, `laforte_vintage_check.py`, `episode_2022_tightening.py --mce mcap` and `mcap+wp`, `window_2026q3_preview.py`) into a scratch directory and requires the committed `results/` file to equal it: JSON structure exactly, floats to 1e-6, rendered markdown as text (`scripts/check_results_current.py`). Under 3 minutes per file. The fresh files are uploaded as artifacts, so a stale file is refreshed from the run |
+| `long-solve-currentness` | Re-runs each long-solve script (`expectations_comparison.py`, `--matched`, `laforte_vintage_check.py`, `episode_2022_tightening.py --mce mcap` and `mcap+wp`) into a scratch directory and requires the committed `results/` file to equal it: JSON structure exactly, floats to 1e-6, rendered markdown as text (`scripts/check_results_current.py`). Under 3 minutes per file. The fresh files are uploaded as artifacts, so a stale file is refreshed from the run |
 | `scheduled-validation` | Weekly (Mondays 05:17 UTC) and on demand: full suite on Python 3.11/3.12, the Test 4 fiscal-multiplier gate (`-m slow`), plus the vendor regeneration gate, so drift in transitive dependencies surfaces without a PR |
 | `longbase-backtest` | Weekly, **non-gating** (`continue-on-error`): re-runs `scripts/backtest_longbase.py --fetch` against fresh FRED data and prints the LONGBASE-vs-outturn report |
 

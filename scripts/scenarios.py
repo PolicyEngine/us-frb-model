@@ -9,8 +9,23 @@ Only pandas operations are used so this module also runs inside the vendor's
 pinned pandas<2 environment.
 """
 
-START = "2026Q1"
-END = "2030Q4"
+#: The one window of every published experiment: 20 quarters from the first
+#: projected quarter of the October 2026 LONGBASE (history ends in 2026Q2).
+START = "2026Q3"
+END = "2031Q2"
+#: Last quarter of the 8-quarter fiscal shocks.
+SHOCK_END = "2028Q2"
+#: The window as it appears in the names of the pyfrbus reference files.
+WINDOW_TAG = f"{START}_{END}".lower()
+
+
+def reference_name(scenario="monetary", mce=None):
+    """File name in tests/data of the pyfrbus reference for a run."""
+    if mce:
+        return f"vendor_shock_mce_{mce.replace('+', '_')}_{WINDOW_TAG}.csv"
+    middle = "" if scenario == "monetary" else f"{scenario}_"
+    return f"vendor_shock_{middle}{WINDOW_TAG}.csv"
+
 
 #: scenario name -> (data settings applied before init_trac,
 #:                   shock applied to the with-adds baseline)

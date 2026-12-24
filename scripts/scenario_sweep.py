@@ -21,7 +21,7 @@ monetary  one-quarter add-factor impulse to the inertial Taylor rule
           (persistence variants; the add-factor compounds through the rule's
           inertia, see tests/test_shock.py).
 purchases ``egfe`` exogenized and raised by x% of baseline real GDP for 8
-          quarters (2026Q1-2027Q4), x in -1, -0.1, 0, +0.1, +0.5, +1, +2.
+          quarters (2026Q3-2028Q2), x in -1, -0.1, 0, +0.1, +0.5, +1, +2.
           The response is NOT linear at 1% of GDP: final sales (xfs) and
           GDP (xp) aggregate components by log growth, y*log(egfe/egfe(-1)),
           and 1% of GDP is ~22% of egfe, so log(1.22) = 0.20 against
@@ -33,7 +33,7 @@ transfers ``gtr`` (real federal net transfers) add-factor raised by x% of
 taxes     ``trp`` (average personal tax rate) exogenized and cut by x pp for 8
           quarters, x in -2, 0, +1, +2, +4 (positive = cut).
 
-Multipliers are calendar-year: mean(delta xgdp over year N) / mean(delta
+Year N is the Nth four quarters from the shock: mean(delta xgdp over year N) / mean(delta
 instrument over year N); for taxes the instrument is the ex-ante real
 revenue cut, x * baseline (ypn - gtn) / (pgdp / 100), the convention in
 tests/test_multipliers.py. Because solves are period by period under VAR
@@ -69,9 +69,9 @@ from frbus import Frbus, load_data  # noqa: E402
 MODEL_XML = REPO / "vendor" / "pyfrbus_package" / "models" / "model.xml"
 LONGBASE = REPO / "vendor" / "data_only_package" / "LONGBASE.TXT"
 
-START = pd.Period("2026Q1")
-END = pd.Period("2030Q4")
-FISCAL_END = pd.Period("2027Q4")  # temporary fiscal shocks: 8 quarters
+START = pd.Period(scenarios.START)
+END = pd.Period(scenarios.END)
+FISCAL_END = pd.Period(scenarios.SHOCK_END)  # temporary fiscal shocks: 8 quarters
 
 MONETARY_SIZES = [-2.0, -1.0, -0.25, 0.0, 0.25, 1.0, 2.0]
 MONETARY_PERSISTENCE = [1, 4, 8]
@@ -321,7 +321,7 @@ def checks(families: dict) -> list[dict]:
     for var in ["rff", "xgap2"]:
         ratio = abs(float(p100[var].iloc[-1])) / float(p100[var].abs().max())
         add(
-            f"monetary reversion: {var} at 2030Q4 / peak",
+            f"monetary reversion: {var} in the last quarter / peak",
             ratio,
             ratio < 0.25,
             "deviation in the last quarter below 25% of the peak",
@@ -397,7 +397,7 @@ def checks(families: dict) -> list[dict]:
             f"{fam}: reversion after the shock ends",
             late,
             late < 0.5,
-            "mean |xgdp deviation| in 2030 below 50% of the peak",
+            "mean |xgdp deviation| in the last four quarters below 50% of the peak",
         )
     return rows
 
@@ -420,7 +420,7 @@ def main(argv: list[str] | None = None) -> int:
         "expectations, demo fiscal configuration. Deviations from baseline: "
         "rff, xgap2, lur, picxfe, core_pce_4q in pp; xgdp_pct in % of baseline. "
         "The October 2026 vintage has history through 2026Q2, so the shocks start "
-        "two quarters before the data edge.",
+        "in the first projected quarter, 2026Q3.",
         "window": [str(START), str(END)],
         "fiscal_shock_window": [str(START), str(FISCAL_END)],
         "runs": {
@@ -455,7 +455,7 @@ def render_markdown(report: dict) -> str:
         "",
         "## Monetary shocks (inertial Taylor rule add-factor)",
         "",
-        "| run | rff peak | xgdp trough (%) | xgap2 trough | lur peak | picxfe trough | 4q core PCE trough | xgap2 at 2030Q4 |",  # noqa: E501
+        "| run | rff peak | xgdp trough (%) | xgap2 trough | lur peak | picxfe trough | 4q core PCE trough | xgap2 in the last quarter |",  # noqa: E501
         "|---|---|---|---|---|---|---|---|",
     ]
     for name, run in report["runs"]["monetary"].items():
@@ -481,7 +481,7 @@ def render_markdown(report: dict) -> str:
             "",
             f"## {title}",
             "",
-            "| run | xgdp peak abs (%) | year-1 multiplier | year-2 multiplier | rff max | xgdp mean 2030 (%) |",  # noqa: E501
+            "| run | xgdp peak abs (%) | year-1 multiplier | year-2 multiplier | rff max | xgdp in the last quarter (%) |",  # noqa: E501
             "|---|---|---|---|---|---|",
         ]
         for name, run in report["runs"][fam].items():

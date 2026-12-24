@@ -39,9 +39,7 @@ START, END = pd.Period(scenarios.START), pd.Period(scenarios.END)
 
 
 def reference(name: str) -> Path:
-    window = f"{scenarios.START}_{scenarios.END}".lower()
-    middle = "" if name == "monetary" else f"{name}_"
-    return DATA / f"vendor_shock_{middle}{window}.csv"
+    return DATA / scenarios.reference_name(name)
 
 
 def _sig(x: float) -> float:

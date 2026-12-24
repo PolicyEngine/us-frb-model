@@ -16,21 +16,19 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import scenarios  # noqa: E402  (shared shock definitions, see scripts/scenarios.py)
 
-START = pd.Period("2026Q1")
-END = pd.Period("2030Q4")
+START = pd.Period(scenarios.START)
+END = pd.Period(scenarios.END)
 DATA_DIR = Path(__file__).parent / "data"
-VENDOR_CSV = DATA_DIR / "vendor_shock_2026q1_2030q4.csv"
-
 
 def vendor_csv(scenario: str) -> Path:
-    if scenario == "monetary":
-        return VENDOR_CSV
-    return DATA_DIR / f"vendor_shock_{scenario}_2026q1_2030q4.csv"
+    return DATA_DIR / scenarios.reference_name(scenario)
+
 
 # Documented gate tolerances (see VALIDATION.md, Test 2). Both this
 # implementation and the vendor solve F(x)=0 to xtol=1e-8, so agreement is
-# expected at solver-tolerance scale (observed 1.4e-8 abs / 9.5e-9 rel on the
-# October 2026 LONGBASE).
+# expected at solver-tolerance scale (monetary shock from 2026Q3: observed
+# 1.0e-8 abs / 2.4e-10 rel on the October 2026 LONGBASE). The MCE ``wp``
+# reference in tests/test_mce.py is the exception: pyfrbus stops at 3e-8 there.
 CROSSVAL_ABS_TOL = 1e-6
 CROSSVAL_REL_TOL = 1e-6
 
@@ -106,7 +104,7 @@ def test_cross_validation_vs_freshly_generated_vendor(run_scenario):
 def test_monetary_irf_economic_sanity(shock_sim):
     """Test 3 (hard gate): economic sanity of the monetary-tightening IRF.
 
-    Experiment: +100bp shock to ``rffintay_aerr`` in 2026Q1, VAR
+    Experiment: +100bp shock to ``rffintay_aerr`` in 2026Q3, VAR
     (backward-looking) expectations, demo fiscal configuration.
 
     A tightening must lower output and inflation and raise unemployment, with
@@ -125,8 +123,8 @@ def test_monetary_irf_economic_sanity(shock_sim):
     test.
 
     Observed values in this implementation (VALIDATION.md, Test 3):
-    rff impact +1.000pp, xgdp trough -0.56% in 2027Q4, lur peak +0.28pp in
-    2028Q1, picxfe trough -0.034pp (October 2026 LONGBASE). The bands are
+    rff impact +1.000pp, xgdp trough -0.55% in 2028Q2, lur peak +0.28pp in
+    2028Q3, picxfe trough -0.034pp (October 2026 LONGBASE). The bands are
     deliberately wider than these so the test gates on economics, not on
     bit-level reproduction (that is Tests 1-2).
     """

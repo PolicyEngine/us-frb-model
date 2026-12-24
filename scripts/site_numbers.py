@@ -1,14 +1,14 @@
 """Reproduce the 100bp-shock numbers the PolicyEngine Macro site quotes.
 
 No solve: everything comes from committed data. The 100bp monetary shock
-reference path (tests/data/vendor_shock_2026q1_2030q4.csv, the Fed's
+reference path (tests/data/vendor_shock_2026q3_2031q2.csv, the Fed's
 pyfrbus on the Board's demo shock; this implementation matches it to
-1.4e-8 on the October 2026 LONGBASE, see VALIDATION.md) is compared with the
+1.0e-8 on the October 2026 LONGBASE, see VALIDATION.md) is compared with the
 LONGBASE baseline it was solved from (vendor/data_only_package/LONGBASE.TXT).
 
 Quantities (deviation from LONGBASE):
 
-    rff_impact       funds rate, 2026Q1, pp
+    rff_impact       funds rate, shock quarter, pp
     xgdp_trough      real GDP, % of baseline, trough and quarter
     xgap2_trough     output gap (xgap2), pp, trough and quarter
     lur_peak         unemployment rate, pp, peak and quarter
@@ -37,11 +37,14 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(REPO / "scripts"))
+
+import scenarios  # noqa: E402
 
 from frbus import load_data  # noqa: E402
 
 LONGBASE = REPO / "vendor" / "data_only_package" / "LONGBASE.TXT"
-SHOCK = REPO / "tests" / "data" / "vendor_shock_2026q1_2030q4.csv"
+SHOCK = REPO / "tests" / "data" / scenarios.reference_name()
 
 
 def compute(longbase: pd.DataFrame, shock: pd.DataFrame) -> dict:
@@ -69,7 +72,7 @@ def compute(longbase: pd.DataFrame, shock: pd.DataFrame) -> dict:
         "source": {
             "shock": str(SHOCK.relative_to(REPO)),
             "baseline": str(LONGBASE.relative_to(REPO)),
-            "experiment": "+1pp one-quarter add-factor to rffintay (2026Q1), "
+            "experiment": f"+1pp one-quarter add-factor to rffintay ({scenarios.START}), "
             "inertial Taylor rule, VAR expectations, dfpdbt=0 dfpsrp=1",
         },
         "rff_impact": round(float(shock["rff"].iloc[0] - base["rff"].iloc[0]), 4),
