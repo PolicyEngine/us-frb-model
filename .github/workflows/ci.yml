@@ -85,7 +85,7 @@ jobs:
       - name: Gate - why the unemployment response depends on the start date
         run: uv run pytest -q --no-header -rA -m slow tests/test_unemployment_start_date.py
       # Opt-in MCE (stacked-time) solve: mcap, wp, mcap+wp and all 100bp shock against
-      # committed pyfrbus solutions (< 1e-6; observed 1.4e-9 to 9.0e-9). A few seconds.
+      # committed pyfrbus solutions (< 1e-6; observed 7.1e-10 to 9.7e-9). A few seconds.
       - name: Gate - MCE solve vs committed pyfrbus reference
         run: uv run pytest -q --no-header -rA tests/test_mce.py
 

@@ -26,8 +26,9 @@ def vendor_csv(scenario: str) -> Path:
 
 # Documented gate tolerances (see VALIDATION.md, Test 2). Both this
 # implementation and the vendor solve F(x)=0 to xtol=1e-8, so agreement is
-# expected at solver-tolerance scale (observed 1.4e-8 abs / 9.5e-9 rel on the
-# October 2026 LONGBASE).
+# expected at solver-tolerance scale (monetary shock from 2026Q3: observed
+# 1.0e-8 abs / 2.4e-10 rel on the October 2026 LONGBASE). The MCE ``wp``
+# reference in tests/test_mce.py is the exception: pyfrbus stops at 3e-8 there.
 CROSSVAL_ABS_TOL = 1e-6
 CROSSVAL_REL_TOL = 1e-6
 

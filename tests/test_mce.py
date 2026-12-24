@@ -5,8 +5,9 @@ The hard gate (slow-marked, run as a CI correctness-gate step) compares the
 ``"all"`` against
 committed solutions from the Board's own pyfrbus on the identical experiment
 (scripts/generate_vendor_mce_reference.sh), at the same 1e-6 tolerance as the
-VAR cross-validation gate; observed agreement is 1.4e-9 to 9.0e-9 (October
-2026 LONGBASE).
+VAR cross-validation gate; observed agreement is 7.1e-10 to 9.7e-9 (October
+2026 LONGBASE, shock from 2026Q3). The ``wp`` reference stops pyfrbus at an
+``xtol`` of 3e-8, not 1e-8.
 """
 
 import os

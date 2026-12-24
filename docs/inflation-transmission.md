@@ -57,8 +57,10 @@ unemployment peak does depend on the start date. From Laforte's own date and
 settings (2020Q1, pings.prg) it is 0.228pp against the Board's 0.219 (1.04×),
 with core PCE at 0.96× and the output gap at 0.97×. From later start dates it
 rises to 1.28× (2026Q3) and 1.38× (2035Q1), then falls back to 1.19× (2040Q1),
-while core PCE and the gap stay within 10% throughout. Most of the rise comes
-from the shrinking baseline share of one residual employment series, `leo`. The full sweep and the
+while core PCE and the gap stay within 10% throughout. Most of the
+difference between the 2020Q1 and 2026Q3 runs comes from the smaller baseline
+share of one residual employment series, `leo`; that share does not explain
+every start date. The full sweep and the
 gates are in VALIDATION.md, "Laforte's own design, and the unemployment peak by
 start date".
 

@@ -287,16 +287,18 @@ maximum over the start dates (`scripts/laforte_start_date_evidence.py`):
 | April 2026 | 1.007–1.324× | 1.007× | 1.073× (2024Q1) to 1.324× (2035Q1) |
 
 
-**Why the unemployment peak depends on the start date.** Most of it is one
-residual series. In `model.xml` unemployment is an identity,
+**Why the unemployment peak depends on the start date.** Most of the difference
+between the 2020Q1 and 2026Q3 runs is one residual series. In `model.xml` unemployment is an identity,
 `lur = 100·(1 − leh/lf)`, and employment `leh` is business jobs `lep` plus
 government jobs `leg` plus `leo`, the gap between the household survey and the
 other two. The published equation for `leo` has it rise when the output gap
 falls (coefficient −0.0164 on `xgap2(-1)`, own lag 0.757). So after a tightening
 `leo` rises by about 2.7% and offsets part of the fall in `lep`. The offset, in
 points of unemployment, is that rise times the share of `leo` in the labour
-force. The share is baseline data, and it shrinks: 4.3% in the 2020Q1 run, 2.6%
-in the 2026Q3 run and 0.8% in the 2035Q1 run.
+force. The share is baseline data. At the unemployment peak it is 4.3% in the
+2020Q1 run, 2.6% in the 2026Q3 run and 0.8% in the 2035Q1 run; at the start
+quarters of the first two it is 5.45% and 4.18%. In the October 2026 baseline it
+falls to a low of 0.75% in 2038Q4 and then rises.
 
 `scripts/unemployment_start_date.py` (`results/unemployment_start_date.md`)
 tests this by changing baseline data only:
@@ -316,7 +318,10 @@ same direction. The starting unemployment rate does not matter. The labour-force
 term is not a cause either: it lowers the peak by slightly more in 2026Q3
 (−0.064pp against −0.052pp). This explains the gap and does not
 remove it: the baseline `leo` path is the Board's, and from 2026Q3 the response
-is still 1.28× the published one.
+is still 1.28× the published one. It is also not the whole story across all start
+dates. The 2028Q1 and 2040Q1 runs both have a share of 2.0% at the unemployment
+peak, but they give 1.33× and 1.19×. The counterfactuals cover the 2020Q1 and
+2026Q3 runs only.
 
 The committed sweep is
 pinned to a fresh solve at 1e-6 (`test_committed_json_is_current`). With the

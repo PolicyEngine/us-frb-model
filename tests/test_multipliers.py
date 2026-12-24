@@ -85,7 +85,7 @@ def _fresh_model() -> Frbus:
 
 @pytest.fixture(scope="module")
 def purchases_multipliers(longbase):
-    """Calendar-year government-purchases multipliers, Taylor rule and pegged."""
+    """Government-purchases multipliers by year from the shock, Taylor rule and pegged."""
 
     def run(pegged: bool) -> dict[int, float]:
         model = _fresh_model()
@@ -122,7 +122,7 @@ def purchases_multipliers(longbase):
 
 @pytest.fixture(scope="module")
 def tax_multipliers(longbase):
-    """Calendar-year multipliers for a sustained 2pp personal tax-rate cut."""
+    """Multipliers by year from the shock for a sustained 2pp personal tax-rate cut."""
     model = _fresh_model()
     data = longbase.copy()
     scenarios.set_policy("tax_trp", data, START, END)

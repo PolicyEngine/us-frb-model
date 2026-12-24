@@ -104,7 +104,7 @@ actually tells you:
   Tests 2 and 2a). The exact values vary between machines and dependency
   versions at this scale, all far inside the 1e-6 gate. For scale, the Board's
   own pyfrbus 1.0.0 and 1.1.1 releases differ from *each other* by 1.4e-8 on
-  the monetary shock, so this is the same order as the reference
+  the monetary shock (measured on the 2026Q1 window), so this is the same order as the reference
   implementation's own noise floor.
 - **Fiscal multipliers.** Purchases and tax cuts lie inside the published
   ranges in `VALIDATION.md` Test 4: purchases 0.74 in year 1 under the

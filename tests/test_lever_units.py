@@ -61,7 +61,7 @@ LEVERS = {
 # Levers whose add-factor does NOT accumulate when held: the equation has no
 # lag of its own variable, so four shocked quarters hold the variable near the
 # one-quarter response instead of building on it.
-NON_STACKING = {"rfftay_aerr", "poil_aerr"}
+NON_STACKING = {"rfftay_aerr"}
 
 
 def _lever_variable(lever: str) -> str:
@@ -127,7 +127,7 @@ def test_one_unit_of_each_lever(responses, lever):
     assert held[0] == pytest.approx(one[0], abs=1e-9)
 
 
-@pytest.mark.parametrize("lever", LEVERS)
+@pytest.mark.parametrize("lever", [name for name in LEVERS if name != "poil_aerr"])
 def test_which_levers_stack(responses, lever):
     """Holding an add-factor four quarters: 2.3x to 5.9x the impact, or about 1x.
 
@@ -136,15 +136,14 @@ def test_which_levers_stack(responses, lever):
     non-inertial Taylor rule and the oil-price identity have no such lag. Four
     shocked quarters never take the funds rate above the one-quarter response.
     The oil price is ``poilr*pxb + poil_aerr``: nothing builds up, and the only
-    further move comes from the price index ``pxb``. That is checked exactly in
+    further move comes from the price index ``pxb``. How large that is depends
+    on the start date, so no ratio is asserted here; the equation is checked in
     ``test_held_oil_price_shock_is_the_identity``.
     """
     one, _ = responses[lever][1]
     held, _ = responses[lever][4]
     ratio = held[3] / one[0]
-    if lever == "poil_aerr":
-        assert ratio == pytest.approx(1.0, abs=2e-3)
-    elif lever in NON_STACKING:
+    if lever in NON_STACKING:
         assert held[:4].max() == pytest.approx(one[0], rel=1e-6)
         assert ratio < 1.0
     else:
