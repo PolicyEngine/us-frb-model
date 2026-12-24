@@ -84,6 +84,8 @@ jobs:
         run: uv run pytest -q --no-header -rA -m slow tests/test_inflation_transmission.py
       - name: Gate - why the unemployment response depends on the start date
         run: uv run pytest -q --no-header -rA -m slow tests/test_unemployment_start_date.py
+      - name: Gate - why the oil shock depends on the baseline oil price
+        run: uv run pytest -q --no-header -rA -m slow tests/test_oil_shock_start_dates.py
       # Opt-in MCE (stacked-time) solve: mcap, wp, mcap+wp and all 100bp shock against
       # committed pyfrbus solutions (< 1e-6; observed 7.1e-10 to 9.7e-9). A few seconds.
       - name: Gate - MCE solve vs committed pyfrbus reference
@@ -100,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [monetary, fiscal_egfe, tax_trp, taylor_noninertial]
+        scenario: [monetary, fiscal_egfe, tax_trp, taylor_noninertial, oil_price]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

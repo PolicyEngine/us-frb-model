@@ -76,8 +76,8 @@ def _compare_to_vendor(sim, csv_path):
 def test_cross_validation_vs_pyfrbus(scenario, run_scenario):
     """Test 2 (hard gate): full-vector comparison against the committed
     references produced by the Fed's own pyfrbus, one per scenario in
-    scripts/scenarios.py (monetary, fiscal egfe, tax trp, and a non-inertial
-    Taylor-rule variant)."""
+    scripts/scenarios.py (monetary, fiscal egfe, tax trp, a non-inertial
+    Taylor-rule variant, and the oil price held $10 higher for four quarters)."""
     _, sim = run_scenario(scenario)
     _compare_to_vendor(sim, vendor_csv(scenario))
 

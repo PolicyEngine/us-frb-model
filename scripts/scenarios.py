@@ -38,6 +38,8 @@ SCENARIOS = [
     "tax_trp",
     # Different policy rule: non-inertial Taylor rule, 100bp shock.
     "taylor_noninertial",
+    # Oil price: $10 a barrel, held for four quarters.
+    "oil_price",
 ]
 
 
@@ -49,7 +51,7 @@ def set_policy(name, data, start, end):
     if name == "taylor_noninertial":
         data.loc[start:end, "dmptay"] = 1
         data.loc[start:end, "dmpintay"] = 0
-    elif name not in ("monetary", "fiscal_egfe", "tax_trp"):
+    elif name not in ("monetary", "fiscal_egfe", "tax_trp", "oil_price"):
         raise ValueError(f"unknown scenario: {name}")
 
 
@@ -63,5 +65,7 @@ def apply_shock(name, with_adds, start, end):
         with_adds.loc[start, "trp_aerr"] += 0.02
     elif name == "taylor_noninertial":
         with_adds.loc[start, "rfftay_aerr"] += 1
+    elif name == "oil_price":
+        with_adds.loc[start : start + 3, "poil_aerr"] += 10
     else:
         raise ValueError(f"unknown scenario: {name}")
