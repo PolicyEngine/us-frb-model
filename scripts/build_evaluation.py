@@ -2,8 +2,8 @@
 
 Values are read from committed results; nothing is solved here. The check ids
 and roles are fixed by evaluation/registry.json in PolicyEngine/macro, which
-also holds the pass rules and works out the verdicts. This file therefore
-states values, benchmarks and conditions, and no verdict.
+also fixes the benchmark numbers and pass rules and works out the verdicts. This
+file therefore states values, evidence and conditions, and no verdict.
 
     uv run python scripts/build_evaluation.py           # write the file
     uv run python scripts/build_evaluation.py --check   # fail if it is stale
@@ -78,23 +78,17 @@ def pyfrbus_row() -> dict:
     first, last = record["window"]
     return row(
         "pyfrbus_shocked_path_max_gap",
-        "held_out",
+        "internal_check",
         worst,
         "larger of the absolute (model units) and relative gap",
-        benchmark(
-            "range",
-            low=0.0,
-            high=tol,
-            source="Federal Reserve Board, pyfrbus 1.0.0, run on the same shocks and data",
-            locator="vendor/pyfrbus_package; reference solutions in tests/data/vendor_shock_*.csv",
-            url="https://www.federalreserve.gov/econres/us-models-python.htm",
-            opened=OPENED,
-        ),
+        benchmark(),
         "results/cross_validation.json",
         "tests/test_shock.py::test_cross_validation_vs_pyfrbus",
         f"Largest gap over {len(runs)} shocks ({', '.join(runs)}), 284 variables and 20 quarters, "
-        f"{first} to {last}, VAR expectations. The tolerance is {tol:.0e}, absolute and relative, "
-        "as already set in tests/test_shock.py. The gap is at solver-tolerance scale and varies "
+        f"{first} to {last}, VAR expectations, against the Board's pyfrbus 1.0.0 "
+        f"(vendor/pyfrbus_package). The test tolerance is {tol:.0e}, absolute and relative "
+        "(tests/test_shock.py). This model was built to match pyfrbus, so the match is not "
+        "independent evidence. The gap is at solver-tolerance scale and varies "
         "between machines. It shows that the Board's equations are solved as the Board solves "
         "them. It does not show that the equations are right.",
     )

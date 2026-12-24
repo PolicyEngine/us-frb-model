@@ -18,7 +18,7 @@ import build_evaluation as be  # noqa: E402
 import cross_validation as cv  # noqa: E402
 
 REGISTRY = {
-    "pyfrbus_shocked_path_max_gap": "held_out",
+    "pyfrbus_shocked_path_max_gap": "internal_check",
     "tightening_100bp_core_pce": "held_out",
     "tightening_100bp_output_gap": "held_out",
     "tightening_100bp_unemployment": "held_out",
@@ -26,6 +26,15 @@ REGISTRY = {
     "purchases_multiplier_cbo": "held_out",
     "tracking_invariant": "by_construction",
     "board_baseline_core_pce_miss": "internal_check",
+}
+
+# (value, low, high), fixed by the same registry.
+BENCHMARKS = {
+    "tightening_100bp_core_pce": (-0.0345, None, None),
+    "tightening_100bp_output_gap": (-0.4861, None, None),
+    "tightening_100bp_unemployment": (0.2189, None, None),
+    "purchases_multiplier_ramey": (None, 0.6, 1.0),
+    "purchases_multiplier_cbo": (None, 0.5, 2.5),
 }
 
 
@@ -56,6 +65,13 @@ def test_ids_and_roles_are_the_registry_ones(committed, rows):
     assert {i: r["role"] for i, r in rows.items()} == REGISTRY
 
 
+def test_benchmark_numbers_are_the_registry_ones(rows):
+    for i, r in rows.items():
+        b = r["benchmark"]
+        assert (b["value"], b["low"], b["high"]) == BENCHMARKS.get(i, (None, None, None)), i
+        assert (b["kind"] == "none") == (i not in BENCHMARKS), i
+
+
 def test_every_row_has_evidence_and_no_verdict(rows):
     for r in rows.values():
         assert "verdict" not in r
@@ -69,7 +85,7 @@ def test_an_exact_published_benchmark_was_opened_and_quoted(rows):
     for i, r in rows.items():
         b = r["benchmark"]
         assert b["kind"] in ("point", "range", "nominal", "none")
-        if r["role"] != "held_out" or i == "pyfrbus_shocked_path_max_gap":
+        if r["role"] != "held_out":
             continue
         assert b["source"] and b["locator"] and b["url"], i
         if b["approx"]:
@@ -90,8 +106,8 @@ def test_the_unemployment_response_is_outside_ten_percent_of_the_board(rows):
 
 
 def test_the_vendor_tolerance_is_the_one_the_gate_uses(rows):
-    high = rows["pyfrbus_shocked_path_max_gap"]["benchmark"]["high"]
-    assert high == CROSSVAL_ABS_TOL == CROSSVAL_REL_TOL == 1e-6
+    assert be.vendor_tolerance() == CROSSVAL_ABS_TOL == CROSSVAL_REL_TOL == 1e-6
+    assert "tolerance is 1e-06" in rows["pyfrbus_shocked_path_max_gap"]["note"]
 
 
 def test_cross_validation_record_agrees_with_a_fresh_solve(longbase):

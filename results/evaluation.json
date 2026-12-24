@@ -6,27 +6,27 @@
   "checks": [
     {
       "id": "pyfrbus_shocked_path_max_gap",
-      "role": "held_out",
+      "role": "internal_check",
       "value": 2e-08,
       "unit": "larger of the absolute (model units) and relative gap",
       "interval": null,
       "benchmark": {
-        "kind": "range",
+        "kind": "none",
         "value": null,
-        "low": 0.0,
-        "high": 1e-06,
-        "source": "Federal Reserve Board, pyfrbus 1.0.0, run on the same shocks and data",
-        "locator": "vendor/pyfrbus_package; reference solutions in tests/data/vendor_shock_*.csv",
-        "url": "https://www.federalreserve.gov/econres/us-models-python.htm",
+        "low": null,
+        "high": null,
+        "source": null,
+        "locator": null,
+        "url": null,
         "quote": null,
-        "opened": "2026-12-24",
+        "opened": null,
         "approx": false
       },
       "evidence": {
         "path": "results/cross_validation.json",
         "test": "tests/test_shock.py::test_cross_validation_vs_pyfrbus"
       },
-      "note": "Largest gap over 4 shocks (monetary, fiscal_egfe, tax_trp, taylor_noninertial), 284 variables and 20 quarters, 2026Q1 to 2030Q4, VAR expectations. The tolerance is 1e-06, absolute and relative, as already set in tests/test_shock.py. The gap is at solver-tolerance scale and varies between machines. It shows that the Board's equations are solved as the Board solves them. It does not show that the equations are right."
+      "note": "Largest gap over 4 shocks (monetary, fiscal_egfe, tax_trp, taylor_noninertial), 284 variables and 20 quarters, 2026Q1 to 2030Q4, VAR expectations, against the Board's pyfrbus 1.0.0 (vendor/pyfrbus_package). The test tolerance is 1e-06, absolute and relative (tests/test_shock.py). This model was built to match pyfrbus, so the match is not independent evidence. The gap is at solver-tolerance scale and varies between machines. It shows that the Board's equations are solved as the Board solves them. It does not show that the equations are right."
     },
     {
       "id": "tightening_100bp_core_pce",
