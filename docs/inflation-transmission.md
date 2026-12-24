@@ -1,6 +1,6 @@
 # Inflation transmission in this FRB/US implementation
 
-Numbers are on the October 2026 LONGBASE (recomputed 16 November 2026,
+Numbers are on the October 2026 LONGBASE (100bp ping recomputed 24 December 2026 from 2026Q3,
 `results/inflation_transmission.json`). The April 2026 vintage gave the same
 conclusions; where a figure moved by more than rounding, the April value is
 in brackets.
@@ -28,7 +28,7 @@ Notes, 7 Dec 2018, doi:10.17016/2380-7172.2306, Figure 2, "Responses to a
 below are from the note's accessible data table, checked against the raw HTML
 on 6 Nov 2026. The shock is in 2020Q1.
 
-| 100bp ping, VAR expectations | this repo (2026Q1 shock) | Board, new (post-2018) model | Board, previous model |
+| 100bp ping, VAR expectations | this repo (2026Q3 shock) | Board, new (post-2018) model | Board, previous model |
 |---|---|---|---|
 | core PCE inflation (annualised q/q `picxfe`; the Board's table gives no concept, and the quarter-8 timing matches q/q, not 4q, whose trough here is quarter 10), trough | **−0.034pp, quarter 8** | **−0.0345pp, quarter 8 (2021Q4)** | −0.0617pp, quarter 6 |
 | output gap, trough | −0.50pp, quarter 7 | −0.486pp, quarter 8 | −0.459pp, quarter 9 |
@@ -56,8 +56,9 @@ core PCE result depends on neither the baseline nor the settings. The
 unemployment peak does depend on the start date. From Laforte's own date and
 settings (2020Q1, pings.prg) it is 0.228pp against the Board's 0.219 (1.04×),
 with core PCE at 0.96× and the output gap at 0.97×. From later start dates it
-rises to 1.26× (2026Q1) and 1.38× (2035Q1), then falls back to 1.19× (2040Q1),
-while core PCE and the gap stay within 10% throughout. The full sweep and the
+rises to 1.28× (2026Q3) and 1.38× (2035Q1), then falls back to 1.19× (2040Q1),
+while core PCE and the gap stay within 10% throughout. Most of the rise comes
+from the shrinking baseline share of one residual employment series, `leo`. The full sweep and the
 gates are in VALIDATION.md, "Laforte's own design, and the unemployment peak by
 start date".
 
@@ -102,7 +103,7 @@ which supports reading the units as identical.
 |---|---|---|
 | current model.xml | −0.034 | −0.142 |
 | wage slope only → −0.024 (2013 Bayesian) | −0.034 | −0.142 |
-| 2013 Bayesian 1985–2012, all five | −0.033 | −0.141 |
+| 2013 Bayesian 1985–2012, all five | −0.034 | −0.141 |
 | 2013 ML 1985–2007, all five | −0.034 | −0.140 |
 
 Changing the structural slopes moves nothing. Under VAR expectations, the
@@ -142,8 +143,8 @@ pegged and the tax trends exogenous:
 
 | 1% of GDP for 8 quarters | Δyht/Δgtr | consumption per unit income, q1 | hand-to-mouth prediction, q1 | yr 1 | GDP per unit income, yr 1 |
 |---|---|---|---|---|---|
-| transfers | 1.022 | 0.306 | 0.292 | 0.362 | 0.315 |
-| after-tax labour income (`yhl_aerr`) | — | 0.289 | 0.292 | 0.354 | 0.306 |
+| transfers | 1.025 | 0.307 | 0.293 | 0.359 | 0.311 |
+| after-tax labour income (`yhl_aerr`) | — | 0.290 | 0.293 | 0.351 | 0.302 |
 
 * The transmission is clean. Households receive 1.02 of each real unit
   (the pgdp/pcnia deflator ratio).
@@ -155,8 +156,8 @@ pegged and the tax trends exogenous:
   MPC is therefore y_eco(4)·y_ecnia(1)·ecnia/(yhl+yht) ≈ 0.29.
 * The transfers multiplier scales with that one coefficient. Setting
   `y_eco(4)` to 0.40, the share in the 2009–10 model used by Coenen et al.,
-  raises the year-1 multiplier from 0.283 to 0.367 (Taylor, surplus rule)
-  and from 0.321 to 0.416 (peg, rule off) (April 2026 vintage: 0.278 to 0.360
+  raises the year-1 multiplier from 0.281 to 0.364 (Taylor, surplus rule)
+  and from 0.319 to 0.413 (peg, rule off) (April 2026 vintage: 0.278 to 0.360
   and 0.315 to 0.409). CBO's range for transfers assumes
   that recipients have higher MPCs than average. FRB/US has no channel for
   that, so a multiplier below CBO's derived range is a property of the

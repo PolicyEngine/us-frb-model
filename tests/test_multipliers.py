@@ -196,7 +196,8 @@ def test_purchases_multiplier_grid_is_ordered_as_theory_requires(
         adjustment channels take time).
 
     Observed 2026-08 (April 2026 LONGBASE): Taylor 0.725 -> 0.643, pegged
-    0.769 -> 0.905. October 2026 LONGBASE: 0.747 -> 0.663, 0.792 -> 0.934.
+    0.769 -> 0.905. October 2026 LONGBASE: from 2026Q3 0.737 -> 0.659,
+    0.782 -> 0.925.
     """
     taylor, pegged = purchases_multipliers["taylor"], purchases_multipliers["pegged"]
 
