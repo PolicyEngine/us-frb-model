@@ -740,7 +740,8 @@ iterations, so the `wp` reference is generated with
 `maxiter=2000`. Getting under 1e-8 depends on the hardware (about 50 seconds
 on one CI runner, over five minutes on another), and on the 2026Q1 window
 stopping at `xtol` 3e-8 or 1e-7 moved the solution by < 1e-8. So the committed
-`wp` reference and its CI regeneration both stop the vendor at 3e-8. The gate on this implementation stays 1e-6.
+`wp` reference and its CI regeneration both stop the vendor at 3e-8. On the
+2026Q3 window this implementation is within 9.7e-9 of that reference. The gate on this implementation stays 1e-6.
 
 | mode | max abs diff | max rel diff | worst cell |
 |---|---|---|---|
@@ -868,7 +869,7 @@ pass.
 
 | job | gate |
 |---|---|
-| `correctness-gates` | Test 1 (< 1e-8 abs, < 1e-10 rel), Test 2 vs the committed reference (< 1e-6 abs and rel), Test 3, the Test 4 fiscal multipliers, the scenario sweep, the benchmark grid and the 2022–23 episode, inflation transmission (including the Laforte VAR gates and the committed-JSON-is-current checks) and Test 5 (MCE against the committed pyfrbus references and the two Laforte Fig. 11 runs), as separate steps, so a failure names the broken invariant |
+| `correctness-gates` | Test 1 (< 1e-8 abs, < 1e-10 rel), Test 2 vs the committed reference (< 1e-6 abs and rel), Test 3, the Test 4 fiscal multipliers, the scenario sweep, the benchmark grid and the 2022–23 episode, inflation transmission (including the Laforte VAR gates and the committed-JSON-is-current checks), the start-date finding for unemployment and Test 5 (MCE against the committed pyfrbus references and the two Laforte Fig. 11 runs), as separate steps, so a failure names the broken invariant |
 | `vendor-reference` | Re-runs the Fed's pyfrbus from `vendor/pyfrbus_package` in a throwaway venv and gates this implementation against that **freshly generated** solution, not just the committed CSV; then `scripts/check_reference_drift.py` checks the committed anchor still matches the vendor package (< 1e-6 abs, < 1e-5 rel, an order of magnitude above the ~1.4e-8 build-to-build noise floor documented in Test 2b) |
 | `vendor-mce-reference` | The same for Test 5: the Board's pyfrbus with `mce=...` for each of the four modes, this implementation's stacked solve against that fresh solution (< 1e-6), and the drift check on the committed MCE anchors |
 | `long-solve-currentness` | Re-runs each long-solve script (`expectations_comparison.py`, `--matched`, `laforte_vintage_check.py`, `episode_2022_tightening.py --mce mcap` and `mcap+wp`) into a scratch directory and requires the committed `results/` file to equal it: JSON structure exactly, floats to 1e-6, rendered markdown as text (`scripts/check_results_current.py`). Under 3 minutes per file. The fresh files are uploaded as artifacts, so a stale file is refreshed from the run |

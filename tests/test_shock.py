@@ -122,8 +122,8 @@ def test_monetary_irf_economic_sanity(shock_sim):
     test.
 
     Observed values in this implementation (VALIDATION.md, Test 3):
-    rff impact +1.000pp, xgdp trough -0.56% in 2027Q4, lur peak +0.28pp in
-    2028Q1, picxfe trough -0.034pp (October 2026 LONGBASE). The bands are
+    rff impact +1.000pp, xgdp trough -0.55% in 2028Q2, lur peak +0.28pp in
+    2028Q3, picxfe trough -0.034pp (October 2026 LONGBASE). The bands are
     deliberately wider than these so the test gates on economics, not on
     bit-level reproduction (that is Tests 1-2).
     """

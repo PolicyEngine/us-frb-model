@@ -136,13 +136,14 @@ def test_which_levers_stack(responses, lever):
     non-inertial Taylor rule and the oil-price identity have no such lag. Four
     shocked quarters never take the funds rate above the one-quarter response.
     The oil price is ``poilr*pxb + poil_aerr``: nothing builds up, and the only
-    further move is the small rise in the price index ``pxb`` (0.1%).
+    further move comes from the price index ``pxb``. That is checked exactly in
+    ``test_held_oil_price_shock_is_the_identity``.
     """
     one, _ = responses[lever][1]
     held, _ = responses[lever][4]
     ratio = held[3] / one[0]
     if lever == "poil_aerr":
-        assert held[:4] == pytest.approx([10.0] * 4, rel=2e-3)
+        assert ratio == pytest.approx(1.0, abs=2e-3)
     elif lever in NON_STACKING:
         assert held[:4].max() == pytest.approx(one[0], rel=1e-6)
         assert ratio < 1.0
@@ -213,3 +214,16 @@ def test_purchases_impulse_and_impact_multiplier(model, baselines):
     impulse = (sim["egfe"] - base["egfe"])[START]
     assert 100 * impulse / base["xgdp"][START] == pytest.approx(0.0452, abs=5e-5)
     assert (sim["xgdp"] - base["xgdp"])[START] / impulse == pytest.approx(0.825, abs=5e-4)
+
+
+def test_held_oil_price_shock_is_the_identity(model, baselines):
+    """``poil = poilr*pxb + poil_aerr``: beyond the +10, only ``pxb`` moves the price."""
+    base = baselines["monetary"]
+    held = slice(START, START + 3)
+    shocked = base.copy()
+    shocked.loc[held, "poil_aerr"] += 10
+    sim = model.solve(START, END, shocked)
+    moved = (sim["poil"] - base["poil"]).loc[held]
+    from_prices = (base["poilr"] * (sim["pxb"] - base["pxb"])).loc[held]
+    assert (sim["poilr"] - base["poilr"]).loc[held].abs().max() < 1e-9
+    assert (moved - 10 - from_prices).abs().max() < 1e-6

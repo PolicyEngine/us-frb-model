@@ -9,7 +9,7 @@ them.
 
 Experiments (VAR expectations, demo fiscal configuration, 2026Q3-2031Q2):
 
-    monetary    +100bp one-quarter add-factor to rffintay (2026Q1), inertial
+    monetary    +100bp one-quarter add-factor to rffintay (2026Q3), inertial
                 Taylor rule. No solve: the committed pyfrbus reference path
                 (tests/data/vendor_shock_2026q3_2031q2.csv) against LONGBASE,
                 exactly as scripts/site_numbers.py.
@@ -25,7 +25,7 @@ PCE inflation, annualized q/q, pp), core_pce_4q (four-quarter core PCE
 inflation from the pcxfe level, pp).
 
 The October 2026 LONGBASE has history through 2026Q2, so these shocks start
-two quarters before the data edge (VALIDATION.md, "Data vintage and the
+in the first projected quarter (VALIDATION.md, "Data vintage and the
 window").
 
 Usage:
@@ -268,7 +268,7 @@ def render(r: dict) -> str:
         )
     out += [
         "",
-        "## Real GDP and unemployment, annual means",
+        "## Real GDP and unemployment, four-quarter means from the shock",
         "",
         "| experiment | GDP yr 1 (%) | GDP yr 2 (%) | GDP yr 3 (%) | unemployment yr 1 (pp) "
         "| yr 2 | yr 3 | peak GDP (%) | peak unemployment (pp) |",

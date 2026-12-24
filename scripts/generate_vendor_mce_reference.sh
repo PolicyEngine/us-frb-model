@@ -18,7 +18,7 @@
 #   residual 2.4e-10) but took over 5 minutes on another, so getting under
 #   1e-8 depends on the hardware. On the 2026Q1 window stopping at 3e-8 (3s) or
 #   1e-7 moved it by < 1e-8, so CI and the committed 2026Q3 wp reference use
-#   3e-8 / 2000.
+#   3e-8 / 2000. This implementation is within 1e-8 of that reference.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$1"
