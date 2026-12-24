@@ -65,9 +65,21 @@ LAFORTE_2018 = {"xgap2": -0.4861, "picxfe": -0.0345, "lur": 0.2189}
 # Published bands the repo gates on (tests/test_multipliers.py,
 # tests/test_benchmarks.py; sources and conversions in docs/benchmarks.md).
 BANDS = {
-    "purchases_y1": (0.7, 1.0, "Coenen et al. (2012); Whalen & Reichling (CBO WP 2015-02)"),
+    "purchases_y1": (
+        0.7,
+        1.0,
+        "this repo's band, not a published range. Coenen et al. (2012) Fig. 25, no "
+        "accommodation: FRB-US about 0.95, six US models about 0.7-1.1 (chart readings); their "
+        "tax closure and FRB-US vintage differ (docs/benchmarks.md)",
+    ),
     "purchases_y1_cbo": (0.45, 1.82, "CBO typical-Fed path, converted (docs/benchmarks.md s.2)"),
-    "purchases_peg_y2": (0.8, 1.2, "Coenen et al. (2012), two-year accommodation"),
+    "purchases_peg_y2": (
+        0.8,
+        1.2,
+        "this repo's band, not a published range. Coenen et al. (2012) Fig. 25, two-year "
+        "accommodation: FRB-US about 1.25, above this band (chart reading); the peg here lasts "
+        "longer and the tax closure and FRB-US vintage differ (docs/benchmarks.md)",
+    ),
     "taxes_y1": (
         0.15,
         0.45,

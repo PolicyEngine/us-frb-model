@@ -10,6 +10,16 @@ The PDFs were retrieved on 6 November 2026. cbo.gov and imf.org refuse
 scripted downloads (HTTP 403), so those were fetched from the Internet Archive
 copy of the same URL; the URLs below are the original publisher URLs.
 
+**Re-check on 25 December 2026, against the publishers' own pages:**
+
+| source | result |
+|---|---|
+| Coenen et al., IMF WP/10/73 | confirmed: every quoted sentence, the 40% share and all 10 FRB-US readings. The chart lines were measured from the PDF's vector graphics and are within 0.04 of the readings below. One sentence about transfers was too broad and is corrected |
+| 2014 FEDS Note | confirmed: 0.4pp output gap, 0.08pp inflation, five or six years, no fiscal multiplier |
+| Ramey (2019) | abstract confirmed: 0.6 to 1 for spending multipliers. The full text could not be opened |
+| CBO 2015, Table 3 | could not be opened (HTTP 403); not re-checked |
+| Whalen & Reichling, Table 2 | could not be opened (HTTP 403); not re-checked. The conversions in section 2 follow from the figures transcribed here |
+
 ## 1. Sources
 
 **[CBO 2015]** Congressional Budget Office, *Estimated Impact of the American
@@ -108,8 +118,9 @@ FRB-US was run under, so none is assumed here.
 | Fig. 28 (p. 56) | general transfers, 2 yr | 2 yr accommodation | ≈0.55 | ≈0.65 |
 
   Across all six US models in Fig. 25 (no accommodation, year 1) the range is
-  approx. 0.7 (QUEST) to 1.1 (BoC-GEM). FRB-US has the **largest** general-
-  transfers multiplier of the six in Figs. 7 and 28.
+  approx. 0.7 (QUEST) to 1.1 (BoC-GEM). With no accommodation, FRB-US has the
+  **largest** general-transfers multiplier of the six in Figs. 7 and 28. With two
+  years of accommodation QUEST is larger in year 1 of Fig. 28 (≈0.65 against ≈0.55).
 
 **Board documentation.** The Board's own published FRB/US documentation
 contains no fiscal-multiplier experiment. The 2014 FEDS Note ("The FRB/US
@@ -144,6 +155,34 @@ limited-response totals (0.5–2.5) implies a direct effect of 0.80–0.84 per
 dollar. Applied to the typical-response path, transfers to individuals with
 the Fed responding normally come out at **0.36–1.52** in year 1 and
 **0.19–1.02** in year 2. This is a derivation, not a CBO-published number.
+
+**Which dollars.** Our purchases multiplier is per chained federal-purchases
+dollar (`egfe`). Transfers and taxes are per GDP-deflator dollar. Per
+GDP-deflator dollar, purchases are 3–5% higher:
+
+| purchases | published, yr 1 / yr 2 | per GDP-deflator dollar, yr 1 / yr 2 |
+|---|---|---|
+| inertial Taylor, srp | 0.737 / 0.659 | 0.770 / 0.683 |
+| inertial Taylor, exog | 0.760 / 0.753 | 0.795 / 0.780 |
+| peg, srp | 0.782 / 0.925 | 0.816 / 0.954 |
+| peg, exog | 0.805 / 1.028 | 0.841 / 1.060 |
+
+What the sources say about their own basis:
+
+* Coenen et al.: the shock is "equal to 1 percent of baseline, pre-stimulus GDP"
+  and the multiplier is the percentage deviation of real GDP (WP p. 11). The
+  paper does not say which price index values the purchases.
+* Ramey (2019): the abstract does not say. The full text could not be opened.
+* CBO 2015 Table 3 and Whalen & Reichling Table 2: the wording transcribed here
+  ("spending under the provisions", "a $1 increase in aggregate demand") names no
+  price index. The reports could not be reopened to look for one.
+
+So no source settles which column is the closer match. No reading in section 3
+changes on the other basis. Purchases stay inside every CBO range and inside
+Ramey's 0.6 to 1. Against the Coenen FRB-US line on the matched closure, the
+year-1 gap falls from about 0.19 to about 0.16, still more than the ±0.1 reading
+error. The size of the gap between purchases and transfers grows, because only
+the purchases figure moves.
 
 ## 3. Comparison
 

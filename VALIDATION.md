@@ -527,8 +527,8 @@ closure switch, and the 2022–23 tightening episode (section 4 of that file).
 The fiscal-multiplier properties previously quoted for this implementation
 were computed once and never re-checked. `tests/test_multipliers.py` now
 recomputes them on every scheduled-validation run (marked `slow`; full
-nonlinear solves over 2026Q3–2029Q2) and gates them against ranges from the
-published literature, so a regression in the fiscal block cannot pass CI
+nonlinear solves over 2026Q3–2029Q2) and gates them against the bands
+below, so a regression in the fiscal block cannot pass CI
 silently. Experiments: sustained +1%-of-GDP government purchases (`egfe`
 exogenized) and a sustained −2pp personal tax-rate cut (`trp` exogenized,
 ex-ante real revenue as denominator), VAR expectations, demo fiscal
@@ -536,13 +536,48 @@ configuration; policy switches shared with `scripts/scenarios.py`.
 
 | multiplier (Nth four quarters) | value | gate | band source |
 |---|---|---|---|
-| purchases, yr 1, inertial Taylor rule | 0.74 | 0.7–1.0 | Coenen et al. (AEJ: Macro 2012); Whalen & Reichling (CBO WP 2015-02) |
-| purchases, yr 2, funds rate pegged | 0.93 | 0.8–1.2 | Coenen et al. 2012, two-year monetary accommodation |
+| purchases, yr 1, inertial Taylor rule | 0.74 | 0.7–1.0 | this repo's band, not a published range; see the note on Coenen et al. below |
+| purchases, yr 2, funds rate pegged | 0.93 | 0.8–1.2 | as above |
 | tax cut, yr 1 | 0.22 | 0.15–0.45 | regression band: CBO 2015 Table 3 gives no central value (rows 0.3–1.5 and 0.1–0.6, Fed not tightening); see below |
 | tax cut, yr 2 | 0.32 | 0.15–0.45 | as above; also gated yr2 > yr1 |
 
 The bands gate on economics, not on reproducing the exact decimals (bit-level
 reproduction is Tests 1–2).
+
+**The two purchases bands are not Coenen et al.'s ranges.** Earlier versions of
+this table gave that paper as their source. In its Fig. 25 the FRB-US line is
+about 0.95 in year 1 and 0.8 in year 2 with no accommodation, and about 1.05 and
+1.25 with two years of accommodation (chart readings, ±0.1). Our values are
+below that line, by about 0.2 in year 1 and 0.3 in the pegged year 2, and 1.25
+is above the 0.8–1.2 band. All six US models in that pegged year-2 cell are at
+about 1.3 or higher. The settings also differ: the paper stabilises debt by cutting
+transfers after the stimulus, while our surplus rule raises taxes during it. Our
+peg lasts longer than two years, and the paper used the 2009–10 FRB-US. Passing
+these two gates means the result has not moved. It does not show agreement with
+the paper. The ranges that come from a published table are CBO's, in
+`tests/test_benchmarks.py`.
+
+#### What a dollar of purchases means here
+
+The purchases multiplier divides by chained federal-purchases dollars (`egfe`).
+Transfers (`gtr`) and the tax cut are in GDP-deflator dollars. The price index
+for federal purchases is below the GDP deflator, so a chained dollar of `egfe` costs about
+0.96 GDP-deflator dollars, and the "1% of GDP" shock costs about 0.96% of nominal
+GDP. On the transfers and tax basis the purchases multipliers are 3–5% higher:
+
+| purchases, surplus rule on | published, yr 1 / yr 2 | per GDP-deflator dollar, yr 1 / yr 2 |
+|---|---|---|
+| inertial Taylor | 0.737 / 0.659 | 0.770 / 0.683 |
+| funds rate pegged | 0.782 / 0.925 | 0.816 / 0.954 |
+
+The second column is the change in real GDP over the change in nominal purchases
+(`egfen`) divided by the baseline GDP deflator
+(`results/benchmark_multipliers.md`, all four closures). The published definition
+is unchanged. No reading changes on the other basis: every value stays inside the
+bands above, the CBO bands and Ramey's 0.6 to 1. The gap to Coenen et al. narrows
+but stays. Compare purchases with transfers on the GDP-deflator basis: 0.770
+against 0.281 in year 1. What each source says about its own basis is in
+[docs/benchmarks.md](docs/benchmarks.md), section 2.
 
 ### The full purchases grid
 

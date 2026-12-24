@@ -783,7 +783,7 @@
         1.0
       ],
       "inside": true,
-      "source": "Coenen et al. (2012); Whalen & Reichling (CBO WP 2015-02)",
+      "source": "this repo's band, not a published range. Coenen et al. (2012) Fig. 25, no accommodation: FRB-US about 0.95, six US models about 0.7-1.1 (chart readings); their tax closure and FRB-US vintage differ (docs/benchmarks.md)",
       "note": ""
     },
     {
@@ -805,7 +805,7 @@
         1.2
       ],
       "inside": true,
-      "source": "Coenen et al. (2012), two-year accommodation",
+      "source": "this repo's band, not a published range. Coenen et al. (2012) Fig. 25, two-year accommodation: FRB-US about 1.25, above this band (chart reading); the peg here lasts longer and the tax closure and FRB-US vintage differ (docs/benchmarks.md)",
       "note": ""
     },
     {

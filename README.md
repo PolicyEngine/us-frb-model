@@ -107,13 +107,18 @@ actually tells you:
   own pyfrbus 1.0.0 and 1.1.1 releases differ from *each other* by 1.4e-8 on
   the monetary shock (measured on the 2026Q1 window), so this is the same order as the reference
   implementation's own noise floor.
-- **Fiscal multipliers.** Purchases and tax cuts lie inside the published
-  ranges in `VALIDATION.md` Test 4: purchases 0.74 in year 1 under the
+- **Fiscal multipliers.** Purchases and tax cuts lie inside the gates in
+  `VALIDATION.md` Test 4, and purchases lie inside CBO's converted ranges
+  (`docs/benchmarks.md`): purchases 0.74 in year 1 under the
   inertial Taylor rule and 0.93 in year 2 with the funds rate pegged; tax cuts
   0.22 in year 1. The rule × horizon grid is ordered as theory requires.
   **The 0.74 is for a 1%-of-GDP rise and is size-dependent:** the same model
   gives about 0.82 for small shocks and 0.92 for a 1%-of-GDP cut, because GDP
-  aggregates component growth in logs (issue #11). Transfers give 0.28–0.32 in year
+  aggregates component growth in logs (issue #11). It is also per chained dollar
+  of federal purchases. Per GDP-deflator dollar, the unit transfers and taxes
+  use, purchases give 0.77 in year 1 and 0.68 in year 2 (published: 0.74 and
+  0.66), or 0.82 and 0.95 with the funds rate pegged (published: 0.78 and 0.93).
+  No reading changes. Transfers give 0.28–0.32 in year
   1: 0.28 under the inertial Taylor rule with the surplus rule on, 0.32 with
   the funds rate pegged and the fiscal rule off. Both are below purchases and
   below every matched published benchmark (`docs/benchmarks.md`; issue #13).
