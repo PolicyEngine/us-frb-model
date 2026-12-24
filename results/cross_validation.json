@@ -31,6 +31,13 @@
       "quarters": 20,
       "max_abs": 3.1e-08,
       "max_rel": 9.9e-10
+    },
+    "oil_price": {
+      "reference": "tests/data/vendor_shock_oil_price_2026q3_2031q2.csv",
+      "variables": 284,
+      "quarters": 20,
+      "max_abs": 1.9e-08,
+      "max_rel": 1.3e-10
     }
   },
   "tracking_max_abs": 7.3e-12

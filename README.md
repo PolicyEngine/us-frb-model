@@ -96,11 +96,12 @@ with the model and the other results files.
 See `VALIDATION.md` for full tables. Summary, in order of how much each one
 actually tells you:
 
-- **Cross-validation (the real evidence).** Four shock scenarios — monetary,
-  fiscal `egfe`, tax `trp`, and a non-inertial Taylor variant — agree with the
+- **Cross-validation (the real evidence).** Five shock scenarios — monetary,
+  fiscal `egfe`, tax `trp`, a non-inertial Taylor variant, and oil held $10
+  higher for four quarters — agree with the
   Fed's own pyfrbus across all 284 endogenous variables and 20 quarters to
   3.1e-8 abs / 1.5e-8 rel at worst on the October 2026 data (monetary 1.0e-8
-  abs; fiscal 1.3e-8, tax 1.1e-8, Taylor variant 3.1e-8; `VALIDATION.md`
+  abs; fiscal 1.3e-8, tax 1.1e-8, Taylor variant 3.1e-8, oil 1.9e-8; `VALIDATION.md`
   Tests 2 and 2a). The exact values vary between machines and dependency
   versions at this scale, all far inside the 1e-6 gate. For scale, the Board's
   own pyfrbus 1.0.0 and 1.1.1 releases differ from *each other* by 1.4e-8 on
@@ -167,7 +168,8 @@ markdown.
 | `results/expectations_comparison.{json,md}`, `results/expectations_matched_closures.{json,md}` | `scripts/expectations_comparison.py [--matched]` | VAR against MCE on the headline experiments |
 | `results/laforte_vintage_check.json` | `scripts/laforte_vintage_check.py` | the MCE ping against Laforte (2018) Fig. 11 by start date and coefficient vintage |
 | `results/unemployment_start_date.{json,md}` | `scripts/unemployment_start_date.py` | why the unemployment response to a 100bp shock depends on the start date |
-| `results/cross_validation.json` | `scripts/cross_validation.py` | largest gaps to pyfrbus on the four VAR shocks |
+| `results/oil_shock_start_dates.{json,md}` | `scripts/oil_shock_start_dates.py` | why the effect of a $10 oil shock depends on the baseline oil price |
+| `results/cross_validation.json` | `scripts/cross_validation.py` | largest gaps to pyfrbus on the five VAR shocks |
 | `results/evaluation.json` | `scripts/build_evaluation.py` | rows for the PolicyEngine Macro evaluation page, built from the files above |
 | `results/site_responses.{json,md}` | `scripts/site_responses.py` | quarterly responses and the benchmark scorecard for the site |
 | `backtests/longbase_vs_outturns.{json,md}` | `scripts/backtest_longbase.py [--fetch]` | LONGBASE's first projected quarter against FRED (report, not a gate); the April 2026 record is frozen alongside |

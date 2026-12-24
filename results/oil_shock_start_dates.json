@@ -1,0 +1,217 @@
+{
+  "shock_usd": 10.0,
+  "by_start": {
+    "2026Q1": {
+      "baseline_poil": 65.97196017887923,
+      "poil_rise_pct": 15.19767264113403,
+      "pxb_pct": 0.039717696509722344,
+      "consumer_prices_pct": 0.1481996782981318,
+      "import_bill_pct": -0.10287967437393918,
+      "rest_pct": -0.005602307414470278,
+      "poil_above_shock_usd": 0.026202542925361172,
+      "xgdp_pct": -0.023256166456120386
+    },
+    "2026Q3": {
+      "baseline_poil": 101.395759916,
+      "poil_rise_pct": 9.864659205700143,
+      "pxb_pct": 0.0023138686916057694,
+      "consumer_prices_pct": 0.09942117295496078,
+      "import_bill_pct": -0.09452458568356019,
+      "rest_pct": -0.002582718579794821,
+      "poil_above_shock_usd": 0.0023461647433009603,
+      "xgdp_pct": -0.016387104365733762
+    },
+    "2028Q1": {
+      "baseline_poil": 76.732157432102,
+      "poil_rise_pct": 13.064684337856702,
+      "pxb_pct": 0.0323386634257794,
+      "consumer_prices_pct": 0.1288466643279767,
+      "import_bill_pct": -0.09208839754905454,
+      "rest_pct": -0.004419603353142759,
+      "poil_above_shock_usd": 0.02481415413137711,
+      "xgdp_pct": -0.0201882296306799
+    },
+    "2030Q1": {
+      "baseline_poil": 78.417543930701,
+      "poil_rise_pct": 12.7840762999464,
+      "pxb_pct": 0.03182788875251141,
+      "consumer_prices_pct": 0.12589576970346322,
+      "import_bill_pct": -0.08982568067348268,
+      "rest_pct": -0.0042422002774691325,
+      "poil_above_shock_usd": 0.024958648644812342,
+      "xgdp_pct": -0.019712031541629926
+    }
+  },
+  "counterfactuals": {
+    "2026Q3, oil price of 2026Q1": {
+      "baseline_poil": 65.97196017887923,
+      "poil_rise_pct": 15.206524250250597,
+      "pxb_pct": 0.048569305626111614,
+      "consumer_prices_pct": 0.149528063400918,
+      "import_bill_pct": -0.09480521965696319,
+      "rest_pct": -0.0061535381178432075,
+      "poil_above_shock_usd": 0.03204212296694209,
+      "xgdp_pct": -0.02289852437807882
+    },
+    "2026Q1, oil price of 2026Q3": {
+      "baseline_poil": 101.395759916,
+      "poil_rise_pct": 9.856071530746103,
+      "pxb_pct": -0.006273806262424575,
+      "consumer_prices_pct": 0.09851783484094714,
+      "import_bill_pct": -0.10254553339608785,
+      "rest_pct": -0.0022461077072838675,
+      "poil_above_shock_usd": -0.006361373535455073,
+      "xgdp_pct": -0.016717064449245367
+    }
+  },
+  "other_responses": {
+    "published_baseline": {
+      "monetary": {
+        "xgdp_pct": -0.5521599015293921,
+        "xgap2_pp": -0.502688297674287,
+        "lur_pp": 0.2811108773133748,
+        "picxfe_pp": -0.03400170388803003
+      },
+      "fiscal_egfe": {
+        "xgdp_pct": 0.037273488912648034,
+        "xgap2_pp": 0.03727690902387812,
+        "lur_pp": -0.01587455140907945,
+        "picxfe_pp": 0.0008117203760571456
+      },
+      "tax_trp": {
+        "xgdp_pct": -0.2307804563100535,
+        "xgap2_pp": -0.2308018897279076,
+        "lur_pp": 0.09820844585923183,
+        "picxfe_pp": -0.00562948949457498
+      },
+      "taylor_noninertial": {
+        "xgdp_pct": -0.18524143155840278,
+        "xgap2_pp": -0.18385956053100924,
+        "lur_pp": 0.09909920766844049,
+        "picxfe_pp": -0.010940414430827605
+      },
+      "purchases, taylor, srp": {
+        "multiplier_year1": 0.7370586051732195,
+        "multiplier_year2": 0.6591296891233449
+      },
+      "purchases, taylor, exog": {
+        "multiplier_year1": 0.7601423193181384,
+        "multiplier_year2": 0.7528927650950468
+      },
+      "purchases, peg, srp": {
+        "multiplier_year1": 0.7817756042367631,
+        "multiplier_year2": 0.9252957585317262
+      },
+      "purchases, peg, exog": {
+        "multiplier_year1": 0.8051616054443372,
+        "multiplier_year2": 1.0275061954265734
+      },
+      "transfers, taylor, srp": {
+        "multiplier_year1": 0.2810463870645305,
+        "multiplier_year2": 0.30585899842209313
+      },
+      "transfers, taylor, exog": {
+        "multiplier_year1": 0.30221755567685504,
+        "multiplier_year2": 0.39880274254745945
+      },
+      "transfers, peg, srp": {
+        "multiplier_year1": 0.2973910449768434,
+        "multiplier_year2": 0.41296430962738223
+      },
+      "transfers, peg, exog": {
+        "multiplier_year1": 0.3189376803259992,
+        "multiplier_year2": 0.5166264677668296
+      },
+      "taxes, taylor, srp": {
+        "multiplier_year1": 0.22228242758768713,
+        "multiplier_year2": 0.3180769060165432
+      },
+      "taxes, taylor, exog": {
+        "multiplier_year1": 0.22228242758768713,
+        "multiplier_year2": 0.3180769060165432
+      },
+      "taxes, peg, srp": {
+        "multiplier_year1": 0.23359591305526659,
+        "multiplier_year2": 0.40145722139227835
+      },
+      "taxes, peg, exog": {
+        "multiplier_year1": 0.23359591305526659,
+        "multiplier_year2": 0.40145722139227835
+      }
+    },
+    "oil_price_of_2026Q1": {
+      "monetary": {
+        "xgdp_pct": -0.5527533241100779,
+        "xgap2_pp": -0.5031872884414079,
+        "lur_pp": 0.2815098169301926,
+        "picxfe_pp": -0.03380855745694511
+      },
+      "fiscal_egfe": {
+        "xgdp_pct": 0.03727806807451994,
+        "xgap2_pp": 0.03728148405411882,
+        "lur_pp": -0.015876501005866572,
+        "picxfe_pp": 0.0008050507277230778
+      },
+      "tax_trp": {
+        "xgdp_pct": -0.23080844323130068,
+        "xgap2_pp": -0.23082985195514535,
+        "lur_pp": 0.09822034222932885,
+        "picxfe_pp": -0.005486339867047718
+      },
+      "taylor_noninertial": {
+        "xgdp_pct": -0.18525384821205249,
+        "xgap2_pp": -0.1838720393667469,
+        "lur_pp": 0.09910387853206704,
+        "picxfe_pp": -0.01091640553075468
+      },
+      "purchases, taylor, srp": {
+        "multiplier_year1": 0.7377412769378034,
+        "multiplier_year2": 0.660557160889124
+      },
+      "purchases, taylor, exog": {
+        "multiplier_year1": 0.7608240777427099,
+        "multiplier_year2": 0.7543509150249937
+      },
+      "purchases, peg, srp": {
+        "multiplier_year1": 0.7824872245803427,
+        "multiplier_year2": 0.9270354302634738
+      },
+      "purchases, peg, exog": {
+        "multiplier_year1": 0.8058721719025868,
+        "multiplier_year2": 1.0292757942686483
+      },
+      "transfers, taylor, srp": {
+        "multiplier_year1": 0.2813093803815295,
+        "multiplier_year2": 0.3064657104973117
+      },
+      "transfers, taylor, exog": {
+        "multiplier_year1": 0.30248577057695775,
+        "multiplier_year2": 0.3994719310676292
+      },
+      "transfers, peg, srp": {
+        "multiplier_year1": 0.29766456963755694,
+        "multiplier_year2": 0.41370821297706406
+      },
+      "transfers, peg, exog": {
+        "multiplier_year1": 0.31921647615530957,
+        "multiplier_year2": 0.517440205994775
+      },
+      "taxes, taylor, srp": {
+        "multiplier_year1": 0.22246157297242863,
+        "multiplier_year2": 0.31855241031005455
+      },
+      "taxes, taylor, exog": {
+        "multiplier_year1": 0.22246157297242863,
+        "multiplier_year2": 0.31855241031005455
+      },
+      "taxes, peg, srp": {
+        "multiplier_year1": 0.2337815529032148,
+        "multiplier_year2": 0.402020097452753
+      },
+      "taxes, peg, exog": {
+        "multiplier_year1": 0.2337815529032148,
+        "multiplier_year2": 0.402020097452753
+      }
+    }
+  }
+}

@@ -26,7 +26,7 @@
         "path": "results/cross_validation.json",
         "test": "tests/test_shock.py::test_cross_validation_vs_pyfrbus"
       },
-      "note": "Largest gap over 4 shocks (monetary, fiscal_egfe, tax_trp, taylor_noninertial), 284 variables and 20 quarters, 2026Q3 to 2031Q2, VAR expectations, against the Board's pyfrbus 1.0.0 (vendor/pyfrbus_package). The test tolerance is 1e-06, absolute and relative (tests/test_shock.py). This model was built to match pyfrbus, so the match is not independent evidence. The gap is at solver-tolerance scale and varies between machines. It shows that the Board's equations are solved as the Board solves them. It does not show that the equations are right."
+      "note": "Largest gap over 5 shocks (monetary, fiscal_egfe, tax_trp, taylor_noninertial, oil_price), 284 variables and 20 quarters, 2026Q3 to 2031Q2, VAR expectations, against the Board's pyfrbus 1.0.0 (vendor/pyfrbus_package). The test tolerance is 1e-06, absolute and relative (tests/test_shock.py). This model was built to match pyfrbus, so the match is not independent evidence. The gap is at solver-tolerance scale and varies between machines. It shows that the Board's equations are solved as the Board solves them. It does not show that the equations are right."
     },
     {
       "id": "tightening_100bp_core_pce",

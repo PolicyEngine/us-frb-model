@@ -69,6 +69,7 @@ COVERED_ELSEWHERE = {
     "episode_2022_tightening.json": "tests/test_benchmarks.py",
     "evaluation.json": "tests/test_evaluation.py",
     "inflation_transmission.json": "tests/test_inflation_transmission.py",
+    "oil_shock_start_dates.json": "tests/test_oil_shock_start_dates.py",
     "scenario_sweep.json": "tests/test_scenario_sweep.py",
     "site_numbers.json": "tests/test_site_numbers.py",
     "site_responses.json": "tests/test_site_responses.py",

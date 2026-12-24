@@ -1,6 +1,6 @@
 """Record how close the solver is to the Board's pyfrbus, and the tracking residual.
 
-Solves the four scenarios of scripts/scenarios.py and compares all endogenous
+Solves the five scenarios of scripts/scenarios.py and compares all endogenous
 variables with the committed pyfrbus references in tests/data (the comparison
 tests/test_shock.py gates), then solves the unshocked tracked baseline.
 
@@ -11,7 +11,7 @@ committed and the fresh gaps to be inside its unchanged tolerance.
 
     uv run python scripts/cross_validation.py [--out DIR]
 
-writes results/cross_validation.json. Eight solves, a few seconds.
+writes results/cross_validation.json. Eleven solves, a few seconds.
 """
 
 from __future__ import annotations
