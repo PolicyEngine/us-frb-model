@@ -502,11 +502,15 @@ the start: −0.016% from 2026Q3 and −0.023% from 2026Q1.
 Other responses hardly depend on the oil price. With the whole 2026Q3 window at
 the 2026Q1 price ($65.97), every headline response to the monetary, `egfe`,
 `trp` and non-inertial Taylor shocks, and every multiplier in the purchases,
-transfers and tax grid, moves by less than 0.002 (for example, the GDP trough
-after the 100bp shock is −0.553% instead of −0.552%). Not re-solved this way:
+transfers and tax grid, moves by less than 0.002 in absolute terms (pp, % or
+dollars per dollar, depending on the measure). The largest move is 0.0018, in
+the year-2 purchases multiplier with the funds rate held. For example, the GDP
+trough after the 100bp shock is −0.553% instead of −0.552%. Not re-solved this way:
 the model-consistent-expectations runs, the shock sizes and durations in the
 scenario sweep, the inflation-transmission runs, the start-date sweep for
-unemployment, the 2022–23 episode, and the other levers in the table above.
+unemployment, the 2022–23 episode, the other levers in the table above, the
+2027 wage bill, four-quarter core PCE, the yearly means in
+`results/site_responses.json`, the funds-rate path and the timing of peaks.
 Gated by `tests/test_oil_shock_start_dates.py`.
 
 ## Test 4 — fiscal multipliers gated against published ranges (slow gate)
