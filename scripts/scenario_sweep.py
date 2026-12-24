@@ -11,7 +11,9 @@ properties a correct solve must have:
   the 25bp response about a quarter) and symmetry in sign;
 * reversion: a one-quarter funds-rate impulse and a temporary (8-quarter)
   fiscal shock die out within the 20-quarter window;
-* multipliers against published ranges (see results/scenario_sweep.md).
+* year-1/2 purchases and tax multipliers equal to those that
+  tests/test_multipliers.py holds inside this repo's regression bands
+  (checked in tests/test_scenario_sweep.py; see results/scenario_sweep.md).
 
 Experiments
 -----------

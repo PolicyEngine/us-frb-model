@@ -514,7 +514,7 @@ unemployment, the 2022–23 episode, the other levers in the table above, the
 `results/site_responses.json`, the funds-rate path and the timing of peaks.
 Gated by `tests/test_oil_shock_start_dates.py`.
 
-## Test 4 — fiscal multipliers gated against published ranges (slow gate)
+## Test 4 — fiscal multipliers held inside this repo's regression bands (slow gate)
 
 Sources, exact table/figure numbers and like-for-like conversions for every
 band below are in [docs/benchmarks.md](docs/benchmarks.md). Two band-source
