@@ -314,8 +314,9 @@ from 2026Q3 and 67% measured from 2020Q1. The larger fall in business jobs
 (+0.41pp against +0.38pp), which goes with the larger output gap, works in the
 same direction. The starting unemployment rate does not matter. The labour-force
 term is not a cause either: it lowers the peak by slightly more in 2026Q3
-(−0.064pp against −0.052pp). This does not make the 2026Q3 result
-pass: 1.28× stays outside 10%, and the baseline `leo` path is the Board's.
+(−0.064pp against −0.052pp). This explains the gap and does not
+remove it: the baseline `leo` path is the Board's, and from 2026Q3 the response
+is still 1.28× the published one.
 
 The committed sweep is
 pinned to a fresh solve at 1e-6 (`test_committed_json_is_current`). With the

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -30,6 +31,14 @@ LAFORTE = {
     "url": "https://www.federalreserve.gov/econres/notes/feds-notes/"
     "overview-of-the-changes-to-the-frb-us-model-2018-accessible-20181207.htm",
 }
+
+# The 2021:Q4 row as printed: previous then new version of the output gap, headline PCE
+# inflation, core PCE inflation, funds rate, unemployment rate and 10-year Treasury rate.
+LAFORTE_ROW = (
+    "2021:Q4 -0.4526 -0.4861 -0.0597 -0.0348 -0.0593 -0.0345 "
+    "0.0343 0.0182 0.2107 0.2189 0.0910 0.0946"
+)
+LAFORTE_LUR = 0.2189
 
 
 def load(path: str):
@@ -96,10 +105,12 @@ def pyfrbus_row() -> dict:
 
 def tightening_row(id_, site_key, published, unit, sweep_key, what, extra="") -> dict:
     site = load("results/site_numbers.json")
-    own = load("results/inflation_transmission.json")["ping_sweep_fed_pings_settings"]["2020Q1"]
+    sweep = load("results/inflation_transmission.json")["ping_sweep_fed_pings_settings"]
     r = site[site_key]
-    start = load("results/cross_validation.json")["window"][0]
-    ratio = r["value"] / published
+    (start,) = re.findall(r"\((\d{4}Q[1-4])\)", site["source"]["experiment"])
+    own = sweep["2020Q1"][sweep_key][0]
+    if round(sweep[start][sweep_key][0], 4) != r["value"]:
+        raise ValueError(f"{id_}: the policy settings now matter; rewrite the note")
     return row(
         id_,
         "held_out",
@@ -109,34 +120,41 @@ def tightening_row(id_, site_key, published, unit, sweep_key, what, extra="") ->
             "point",
             value=published,
             locator="Figure 2 accessible data table (VAR-based expectations), New Version, 2021:Q4",
-            quote=f"2021:Q4 ... {published:.4f}",
+            quote=LAFORTE_ROW,
             opened=OPENED,
+            approx=True,
             **LAFORTE,
         ),
         "results/site_numbers.json",
         "tests/test_site_numbers.py::test_headline_irf_values",
-        f"{what} after a 100bp funds-rate shock lasting one quarter, in {r['quarter']}: "
-        f"{ratio:.2f} times the Board's. Same shock size, unit and expectations as the Board's "
-        "run; both figures are the largest response, and the Board's is in quarter 8. The start "
-        f"date ({start} here, 2020Q1 in the Board's run) and some policy settings differ. On "
-        f"the Board's start date and settings this model gives {own[sweep_key][0]:.4f}, "
-        f"{own[sweep_key][0] / published:.2f} times the Board's. {extra}"
-        "The benchmark is the same model, so this tests the implementation and the baseline, "
-        "not the economics.",
+        f"{what} after a 100bp funds-rate shock lasting one quarter. The comparison is not like "
+        f"for like, so it gets no verdict: this run starts in {start} and the Board's in 2020Q1. "
+        f"From {start} this model gives {r['value']:.4f} (in {r['quarter']}), "
+        f"{r['value'] / published:.2f} times the Board's. From 2020Q1 it gives {own:.4f}, "
+        f"{own / published:.2f} times the Board's. Even the 2020Q1 run uses today's baseline, not "
+        "the Board's 2018 one. The policy settings also differ from the Board's, but with its "
+        f"pings.prg settings the {start} figure is the same to four decimals. {extra}"
+        "The Board's table states no unit; it is read here in the unit of this row. The quote is "
+        "the whole table row. The benchmark is the same model, so this tests the implementation "
+        "and the baseline, not the economics.",
     )
 
 
 def unemployment_note() -> str:
+    site = load("results/site_numbers.json")
+    (start,) = re.findall(r"\((\d{4}Q[1-4])\)", site["source"]["experiment"])
+    ratio = site["lur_peak"]["value"] / LAFORTE_LUR
     r = load("results/unemployment_start_date.json")
-    now = load("results/cross_validation.json")["window"][0]
-    old, new = r["by_start"]["2020Q1"], r["by_start"][now]
-    swap = r["counterfactuals"][f"{now}, leo share of 2020Q1"]
+    old, new = r["by_start"]["2020Q1"], r["by_start"][start]
+    swap = r["counterfactuals"][f"{start}, leo share of 2020Q1"]
     return (
-        "The response depends on the start date. Most of the difference comes from one residual "
-        "employment series, leo, whose rise offsets part of the job losses: it is "
+        f"From {start} unemployment responds {ratio:.2f} times as much as in the Board's run. "
+        "Most of the difference between the two start dates comes from one residual employment "
+        "series, leo, whose rise offsets part of the job losses: it is "
         f"{100 * old['leo_share_of_lf']:.1f}% of the labour force in the 2020Q1 run and "
-        f"{100 * new['leo_share_of_lf']:.1f}% in this one. With the 2020Q1 share the {now} run "
-        f"gives {swap['ratio_to_laforte']:.2f} times (results/unemployment_start_date.md). "
+        f"{100 * new['leo_share_of_lf']:.1f}% in the {start} run. With the 2020Q1 share the "
+        f"{start} run gives {swap['ratio_to_laforte']:.2f} times "
+        "(results/unemployment_start_date.md). "
     )
 
 
@@ -277,7 +295,7 @@ def build() -> dict:
         tightening_row(
             "tightening_100bp_unemployment",
             "lur_peak",
-            0.2189,
+            LAFORTE_LUR,
             "pp",
             "lur_peak",
             "Highest unemployment rate",

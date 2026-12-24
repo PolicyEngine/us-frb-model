@@ -5,6 +5,7 @@ PolicyEngine/macro (24 December 2026). They change there first.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -81,28 +82,50 @@ def test_every_row_has_evidence_and_no_verdict(rows):
         assert f"def {name}(" in (REPO / file).read_text(), test
 
 
-def test_an_exact_published_benchmark_was_opened_and_quoted(rows):
+def test_published_benchmarks_are_quoted_or_marked_as_not_opened(rows):
     for i, r in rows.items():
         b = r["benchmark"]
         assert b["kind"] in ("point", "range", "nominal", "none")
         if r["role"] != "held_out":
             continue
         assert b["source"] and b["locator"] and b["url"], i
-        if b["approx"]:
-            assert b["opened"] is None and b["quote"] is None, i
+        if i == "purchases_multiplier_cbo":
+            assert b["approx"] and b["opened"] is None and b["quote"] is None
         else:
             assert b["opened"] and 0 < len(b["quote"].split()) <= 15, i
 
 
-def test_the_unemployment_response_is_outside_ten_percent_of_the_board(rows):
-    """Known and reported: 1.28 times the Board's from 2026Q3."""
+def test_the_board_figures_are_in_the_quoted_table_row():
+    cells = [float(x) for x in be.LAFORTE_ROW.split()[1:]]
+    gap, core, lur = cells[1], cells[5], cells[9]
+    assert (gap, core, lur) == (-0.4861, -0.0345, 0.2189)
 
-    def ratio(i):
-        return rows[i]["value"] / rows[i]["benchmark"]["value"]
 
-    assert ratio("tightening_100bp_unemployment") > 1.10
-    assert ratio("tightening_100bp_core_pce") == pytest.approx(1, abs=0.10)
-    assert ratio("tightening_100bp_output_gap") == pytest.approx(1, abs=0.10)
+# Ratio to the Board's figure: the published window, then the Board's 2020Q1 start.
+TIGHTENING_RATIOS = {
+    "tightening_100bp_core_pce": (0.99, 0.96),
+    "tightening_100bp_output_gap": (1.03, 0.97),
+    "tightening_100bp_unemployment": (1.28, 1.04),
+}
+
+
+@pytest.mark.parametrize("id_", TIGHTENING_RATIOS)
+def test_tightening_rows_get_no_verdict_and_state_both_ratios(rows, id_):
+    """The start dates differ, so the rows are not like for like (approx)."""
+    window, board_start = TIGHTENING_RATIOS[id_]
+    r = rows[id_]
+    assert r["benchmark"]["approx"] is True
+    assert r["value"] / r["benchmark"]["value"] == pytest.approx(window, abs=0.005)
+    start = json.loads((REPO / "results" / "cross_validation.json").read_text())["window"][0]
+    assert re.search(rf"From {start} this model gives [^,]*, {window:.2f} times", r["note"])
+    assert re.search(rf"From 2020Q1 it gives [^,]*, {board_start:.2f} times", r["note"])
+    assert "not the Board's 2018 one" in r["note"]
+
+
+def test_the_unemployment_note_says_how_much_larger_the_response_is(rows):
+    note = rows["tightening_100bp_unemployment"]["note"]
+    ratio = TIGHTENING_RATIOS["tightening_100bp_unemployment"][0]
+    assert f"unemployment responds {ratio:.2f} times as much as in the Board's run" in note
 
 
 def test_the_vendor_tolerance_is_the_one_the_gate_uses(rows):

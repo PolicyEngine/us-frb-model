@@ -42,15 +42,15 @@
         "source": "Laforte, J.-P. (2018), Overview of the Changes to the FRB/US Model (2018), FEDS Notes, Board of Governors of the Federal Reserve System, 7 December 2018, doi:10.17016/2380-7172.2306",
         "locator": "Figure 2 accessible data table (VAR-based expectations), New Version, 2021:Q4",
         "url": "https://www.federalreserve.gov/econres/notes/feds-notes/overview-of-the-changes-to-the-frb-us-model-2018-accessible-20181207.htm",
-        "quote": "2021:Q4 ... -0.0345",
+        "quote": "2021:Q4 -0.4526 -0.4861 -0.0597 -0.0348 -0.0593 -0.0345 0.0343 0.0182 0.2107 0.2189 0.0910 0.0946",
         "opened": "2026-12-24",
-        "approx": false
+        "approx": true
       },
       "evidence": {
         "path": "results/site_numbers.json",
         "test": "tests/test_site_numbers.py::test_headline_irf_values"
       },
-      "note": "Lowest core PCE inflation after a 100bp funds-rate shock lasting one quarter, in 2028Q2: 0.99 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q3 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives -0.0330, 0.96 times the Board's. On a four-quarter rate the figure is -0.0345. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
+      "note": "Lowest core PCE inflation after a 100bp funds-rate shock lasting one quarter. The comparison is not like for like, so it gets no verdict: this run starts in 2026Q3 and the Board's in 2020Q1. From 2026Q3 this model gives -0.0340 (in 2028Q2), 0.99 times the Board's. From 2020Q1 it gives -0.0330, 0.96 times the Board's. Even the 2020Q1 run uses today's baseline, not the Board's 2018 one. The policy settings also differ from the Board's, but with its pings.prg settings the 2026Q3 figure is the same to four decimals. On a four-quarter rate the figure is -0.0345. The Board's table states no unit; it is read here in the unit of this row. The quote is the whole table row. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
     },
     {
       "id": "tightening_100bp_output_gap",
@@ -66,15 +66,15 @@
         "source": "Laforte, J.-P. (2018), Overview of the Changes to the FRB/US Model (2018), FEDS Notes, Board of Governors of the Federal Reserve System, 7 December 2018, doi:10.17016/2380-7172.2306",
         "locator": "Figure 2 accessible data table (VAR-based expectations), New Version, 2021:Q4",
         "url": "https://www.federalreserve.gov/econres/notes/feds-notes/overview-of-the-changes-to-the-frb-us-model-2018-accessible-20181207.htm",
-        "quote": "2021:Q4 ... -0.4861",
+        "quote": "2021:Q4 -0.4526 -0.4861 -0.0597 -0.0348 -0.0593 -0.0345 0.0343 0.0182 0.2107 0.2189 0.0910 0.0946",
         "opened": "2026-12-24",
-        "approx": false
+        "approx": true
       },
       "evidence": {
         "path": "results/site_numbers.json",
         "test": "tests/test_site_numbers.py::test_headline_irf_values"
       },
-      "note": "Lowest output gap after a 100bp funds-rate shock lasting one quarter, in 2028Q1: 1.03 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q3 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives -0.4710, 0.97 times the Board's. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
+      "note": "Lowest output gap after a 100bp funds-rate shock lasting one quarter. The comparison is not like for like, so it gets no verdict: this run starts in 2026Q3 and the Board's in 2020Q1. From 2026Q3 this model gives -0.5027 (in 2028Q1), 1.03 times the Board's. From 2020Q1 it gives -0.4710, 0.97 times the Board's. Even the 2020Q1 run uses today's baseline, not the Board's 2018 one. The policy settings also differ from the Board's, but with its pings.prg settings the 2026Q3 figure is the same to four decimals. The Board's table states no unit; it is read here in the unit of this row. The quote is the whole table row. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
     },
     {
       "id": "tightening_100bp_unemployment",
@@ -90,15 +90,15 @@
         "source": "Laforte, J.-P. (2018), Overview of the Changes to the FRB/US Model (2018), FEDS Notes, Board of Governors of the Federal Reserve System, 7 December 2018, doi:10.17016/2380-7172.2306",
         "locator": "Figure 2 accessible data table (VAR-based expectations), New Version, 2021:Q4",
         "url": "https://www.federalreserve.gov/econres/notes/feds-notes/overview-of-the-changes-to-the-frb-us-model-2018-accessible-20181207.htm",
-        "quote": "2021:Q4 ... 0.2189",
+        "quote": "2021:Q4 -0.4526 -0.4861 -0.0597 -0.0348 -0.0593 -0.0345 0.0343 0.0182 0.2107 0.2189 0.0910 0.0946",
         "opened": "2026-12-24",
-        "approx": false
+        "approx": true
       },
       "evidence": {
         "path": "results/site_numbers.json",
         "test": "tests/test_site_numbers.py::test_headline_irf_values"
       },
-      "note": "Highest unemployment rate after a 100bp funds-rate shock lasting one quarter, in 2028Q3: 1.28 times the Board's. Same shock size, unit and expectations as the Board's run; both figures are the largest response, and the Board's is in quarter 8. The start date (2026Q3 here, 2020Q1 in the Board's run) and some policy settings differ. On the Board's start date and settings this model gives 0.2283, 1.04 times the Board's. The response depends on the start date. Most of the difference comes from one residual employment series, leo, whose rise offsets part of the job losses: it is 4.3% of the labour force in the 2020Q1 run and 2.6% in this one. With the 2020Q1 share the 2026Q3 run gives 1.11 times (results/unemployment_start_date.md). The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
+      "note": "Highest unemployment rate after a 100bp funds-rate shock lasting one quarter. The comparison is not like for like, so it gets no verdict: this run starts in 2026Q3 and the Board's in 2020Q1. From 2026Q3 this model gives 0.2811 (in 2028Q3), 1.28 times the Board's. From 2020Q1 it gives 0.2283, 1.04 times the Board's. Even the 2020Q1 run uses today's baseline, not the Board's 2018 one. The policy settings also differ from the Board's, but with its pings.prg settings the 2026Q3 figure is the same to four decimals. From 2026Q3 unemployment responds 1.28 times as much as in the Board's run. Most of the difference between the two start dates comes from one residual employment series, leo, whose rise offsets part of the job losses: it is 4.3% of the labour force in the 2020Q1 run and 2.6% in the 2026Q3 run. With the 2020Q1 share the 2026Q3 run gives 1.11 times (results/unemployment_start_date.md). The Board's table states no unit; it is read here in the unit of this row. The quote is the whole table row. The benchmark is the same model, so this tests the implementation and the baseline, not the economics."
     },
     {
       "id": "purchases_multiplier_ramey",
