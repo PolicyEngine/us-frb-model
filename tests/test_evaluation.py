@@ -25,6 +25,7 @@ REGISTRY = {
     "tightening_100bp_unemployment": "held_out",
     "purchases_multiplier_ramey": "held_out",
     "purchases_multiplier_cbo": "held_out",
+    "transfers_multiplier_cbo": "held_out",
     "tracking_invariant": "by_construction",
     "board_baseline_core_pce_miss": "internal_check",
 }
@@ -36,6 +37,7 @@ BENCHMARKS = {
     "tightening_100bp_unemployment": (0.2189, None, None),
     "purchases_multiplier_ramey": (None, 0.6, 1.0),
     "purchases_multiplier_cbo": (None, 0.5, 2.5),
+    "transfers_multiplier_cbo": (None, 0.36, 1.52),
 }
 
 
@@ -89,7 +91,7 @@ def test_published_benchmarks_are_quoted_or_marked_as_not_opened(rows):
         if r["role"] != "held_out":
             continue
         assert b["source"] and b["locator"] and b["url"], i
-        if i == "purchases_multiplier_cbo":
+        if i in ("purchases_multiplier_cbo", "transfers_multiplier_cbo"):
             assert b["approx"] and b["opened"] is None and b["quote"] is None
         else:
             assert b["opened"] and 0 < len(b["quote"].split()) <= 15, i
