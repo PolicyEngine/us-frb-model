@@ -514,6 +514,27 @@ unemployment, the 2022–23 episode, the other levers in the table above, the
 `results/site_responses.json`, the funds-rate path and the timing of peaks.
 Gated by `tests/test_oil_shock_start_dates.py`.
 
+#### Why core inflation falls slightly after an oil price rise
+
+After +$10 a barrel for four quarters from 2026Q3, headline PCE inflation rises
+by 0.37pp (annualised) in the first quarter, but core PCE inflation falls, by
+0.0018pp at its lowest in 2027Q3. The core equation and its expectation are
+linear, so the fall splits exactly into parts
+(`scripts/oil_shock_core_inflation.py`, `results/oil_shock_core_inflation.md`):
+
+* **−0.0010pp: a weaker economy.** Real GDP is up to 0.04% lower.
+* **−0.0009pp: the price gap.** Actual consumer prices rise slightly more than
+  the level firms aim for (0.110% against 0.102% in 2027Q2), because the aim for
+  firms' own output follows unit labour costs. The equation closes that gap by
+  holding core prices back.
+* **About 0: everything else.** Wages (−0.0003pp) and trend productivity
+  (+0.0003pp) offset each other, and interest rates add 0.0001pp.
+
+Nothing in the core equation adds energy costs to core prices, so there is no
+positive second-round effect to outweigh these. This is a property of the
+Board's equations, not of this code: pyfrbus gives the same path (`oil_price`
+in Test 2a). Gated by `tests/test_oil_shock_core_inflation.py`.
+
 ## Test 4 — fiscal multipliers held inside this repo's regression bands (slow gate)
 
 Sources, exact table/figure numbers and like-for-like conversions for every
