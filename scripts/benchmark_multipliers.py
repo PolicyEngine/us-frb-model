@@ -24,6 +24,13 @@ purchases, transfers and personal-tax-rate experiments on a 2 x 2 grid:
               exog    trend tax rates exogenous (dfpex=1, dfpsrp=0) through
                       2031Q2, so nothing claws the stimulus back in-window
 
+Units. The purchases shock and its multiplier are in chained federal-purchases
+dollars (``egfe``). ``gtr`` and the tax shock are in GDP-deflator dollars. A
+real dollar of ``egfe`` costs about 0.96 GDP-deflator dollars, so each purchases
+row also records ``multiplier_per_gdp_deflator_dollar``: the same change in real
+GDP over the change in nominal purchases (``egfen``) divided by the baseline
+GDP deflator. The published multiplier is ``multiplier``.
+
 and reports multipliers by year (mean delta xgdp over year N / mean delta
 instrument over year N, year N being the Nth four quarters from the shock)
 plus the year-1 mean moves in rff and trp that explain them. Taxes: ``trp`` is
@@ -127,6 +134,11 @@ def run(
         "dtrp_year1_pp": 100 * year_mean(x["trp"] - b["trp"], 1),
         "dtrp_year2_pp": 100 * year_mean(x["trp"] - b["trp"], 2),
     }
+    if instrument == "purchases":
+        outlay = (x["egfen"] - b["egfen"]) / (b["pgdp"] / 100)
+        out["multiplier_per_gdp_deflator_dollar"] = {
+            n: year_mean(dx, n) / year_mean(outlay, n) for n in (1, 2)
+        }
     if paths:  # quarterly deviations from the tracked baseline, for site exports
         out["paths"] = {
             "rff": drff,
@@ -162,6 +174,25 @@ def render(rows: list[dict]) -> str:
             f"| {r['xgdp_pct_year_mean'][1]:+.3f} | {r['drff_year1_pp']:+.3f} "
             f"| {r['dtrp_year1_pp']:+.3f} | {r['dtrp_year2_pp']:+.3f} |"
         )
+    out += [
+        "",
+        "## Purchases on the GDP-deflator basis",
+        "",
+        "The purchases rows above divide by chained federal-purchases dollars; transfers and "
+        "taxes are already in GDP-deflator dollars. The last two columns put purchases on that "
+        "basis: the change in nominal purchases over the baseline GDP deflator.",
+        "",
+        "| monetary | fiscal | published, year 1 | published, year 2 "
+        "| GDP-deflator dollars, year 1 | GDP-deflator dollars, year 2 |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        if r["instrument"] == "purchases":
+            m, d = r["multiplier"], r["multiplier_per_gdp_deflator_dollar"]
+            out.append(
+                f"| {r['monetary']} | {r['fiscal']} | {m[1]:.3f} | {m[2]:.3f} "
+                f"| {d[1]:.3f} | {d[2]:.3f} |"
+            )
     out.append("")
     return "\n".join(out)
 

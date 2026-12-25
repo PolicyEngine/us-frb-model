@@ -13,7 +13,11 @@
     },
     "drff_year1_pp": 0.23900288895924726,
     "dtrp_year1_pp": 0.2565032830671089,
-    "dtrp_year2_pp": 0.6950212837413539
+    "dtrp_year2_pp": 0.6950212837413539,
+    "multiplier_per_gdp_deflator_dollar": {
+      "1": 0.770343624495229,
+      "2": 0.6827558983547094
+    }
   },
   {
     "instrument": "purchases",
@@ -29,7 +33,11 @@
     },
     "drff_year1_pp": 0.2442225124844497,
     "dtrp_year1_pp": 0.08886308393121489,
-    "dtrp_year2_pp": 0.1726106868762796
+    "dtrp_year2_pp": 0.1726106868762796,
+    "multiplier_per_gdp_deflator_dollar": {
+      "1": 0.7945014085954886,
+      "2": 0.7799370758870127
+    }
   },
   {
     "instrument": "purchases",
@@ -45,7 +53,11 @@
     },
     "drff_year1_pp": 0.0,
     "dtrp_year1_pp": 0.2589381361005123,
-    "dtrp_year2_pp": 0.7144930249354802
+    "dtrp_year2_pp": 0.7144930249354802,
+    "multiplier_per_gdp_deflator_dollar": {
+      "1": 0.8162185914015986,
+      "2": 0.9544977541092445
+    }
   },
   {
     "instrument": "purchases",
@@ -61,7 +73,11 @@
     },
     "drff_year1_pp": 0.0,
     "dtrp_year1_pp": 0.09252644264313714,
-    "dtrp_year2_pp": 0.2062642750576972
+    "dtrp_year2_pp": 0.2062642750576972,
+    "multiplier_per_gdp_deflator_dollar": {
+      "1": 0.840653618195029,
+      "2": 1.0597937518310372
+    }
   },
   {
     "instrument": "transfers",

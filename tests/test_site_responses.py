@@ -82,7 +82,8 @@ def test_signs_make_sense():
 
 
 def test_every_scorecard_row_is_inside_its_band():
-    """Published bands, plus two labelled sanity bounds (unemployment by start
-    date, transfers below purchases)."""
+    """Bands from published figures or this repo's own, as each row's source says,
+    plus two labelled sanity bounds (unemployment by start date, transfers below
+    purchases)."""
     outside = [r["check"] for r in COMMITTED["scorecard"] if not r["inside"]]
     assert not outside, outside

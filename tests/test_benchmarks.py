@@ -100,6 +100,30 @@ def test_committed_benchmark_grid_is_current(grid):
             assert by_key[key]["multiplier"][str(year)] == pytest.approx(
                 fresh["multiplier"][year], abs=1e-6
             ), key
+            basis = "multiplier_per_gdp_deflator_dollar"
+            assert (basis in by_key[key]) == (basis in fresh) == (key[0] == "purchases")
+            if basis in fresh:
+                assert by_key[key][basis][str(year)] == pytest.approx(
+                    fresh[basis][year], abs=1e-6
+                ), key
+
+
+def test_the_gdp_deflator_basis_changes_no_reading(grid):
+    """Purchases per GDP-deflator dollar are 3-5% higher and stay in the CBO bands."""
+    for (inst, m, _), r in grid.items():
+        if inst != "purchases":
+            continue
+        d = r["multiplier_per_gdp_deflator_dollar"]
+        for year in (1, 2):
+            assert 1.03 < d[year] / r["multiplier"][year] < 1.05
+        bands = {"taylor": ((0.45, 1.82), (0.24, 1.21)), "peg": ((0.50, 2.09), (0.50, 2.50))}[m]
+        for year, (low, high) in enumerate(bands, 1):
+            assert low <= d[year] <= high
+    srp = {
+        m: grid[("purchases", m, "srp")]["multiplier_per_gdp_deflator_dollar"] for m in bm.MONETARY
+    }
+    assert [srp["taylor"][n] for n in (1, 2)] == pytest.approx([0.770, 0.683], abs=1e-3)
+    assert [srp["peg"][n] for n in (1, 2)] == pytest.approx([0.816, 0.954], abs=1e-3)
 
 
 def test_episode_signs(episode):

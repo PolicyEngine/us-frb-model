@@ -35,7 +35,7 @@ jobs:
   #   * tracking invariant: baseline reproduces LONGBASE to < 1e-8 abs
   #   * cross-validation:   matches the Fed's pyfrbus to < 1e-6 abs and rel
   #   * economic sanity:    monetary tightening IRF inside a documented band
-  #   * fiscal multipliers: inside published ranges
+  #   * fiscal multipliers: inside this repo's regression bands
   # See VALIDATION.md for the derivation of each tolerance.
   #
   # NOTE on the tracking invariant: it is an add-factor identity and passes on
@@ -64,7 +64,7 @@ jobs:
       # Marked `slow`, but the module runs in ~1s, so there is no reason to
       # leave the only gate on the model's headline economic properties to a
       # weekly job.
-      - name: Gate - fiscal multipliers inside published ranges
+      - name: Gate - fiscal multipliers inside regression bands
         run: uv run pytest -q --no-header -rA -m slow tests/test_multipliers.py
       # About 30 solves, ~6s: zero shock = baseline, linearity, symmetry,
       # reversion and persistence over monetary and fiscal shock grids.
@@ -228,7 +228,7 @@ jobs:
           uv pip install -e ".[dev]"
       - name: Full suite with gates
         run: uv run pytest -q --no-header -rA -m "not slow"
-      - name: Gate - fiscal multipliers inside published ranges (slow)
+      - name: Gate - fiscal multipliers inside regression bands (slow)
         run: uv run pytest -q --no-header -rA -m slow tests/test_multipliers.py
       - name: Regenerate vendor reference
         run: bash scripts/generate_vendor_reference.sh "$RUNNER_TEMP/fresh_vendor.csv"
