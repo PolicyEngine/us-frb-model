@@ -159,12 +159,12 @@ def unemployment_note() -> str:
     )
 
 
-def multiplier(monetary: str, fiscal: str) -> dict:
+def multiplier(monetary: str, fiscal: str, instrument: str = "purchases") -> dict:
     grid = load("results/benchmark_multipliers.json")
     (cell,) = [
         r
         for r in grid
-        if (r["instrument"], r["monetary"], r["fiscal"]) == ("purchases", monetary, fiscal)
+        if (r["instrument"], r["monetary"], r["fiscal"]) == (instrument, monetary, fiscal)
     ]
     return cell["multiplier"]
 
@@ -236,6 +236,40 @@ def cbo_row() -> dict:
     )
 
 
+def transfers_row() -> dict:
+    own = multiplier("taylor", "srp", "transfers")
+    peg = multiplier("peg", "exog", "transfers")
+    return row(
+        "transfers_multiplier_cbo",
+        "held_out",
+        round(own["1"], 4),
+        "dollars of real GDP per dollar of transfers",
+        benchmark(
+            "range",
+            low=0.36,
+            high=1.52,
+            source="Derived in docs/benchmarks.md from Congressional Budget Office (2015), "
+            "Estimated Impact of the American Recovery and Reinvestment Act, and Whalen and "
+            "Reichling (2015), CBO Working Paper 2015-02",
+            locator="CBO Table 3, pp. 6-7, and Whalen and Reichling Table 2, as transcribed on "
+            "6 November 2026",
+            url="https://www.cbo.gov/publication/49958",
+            approx=True,
+        ),
+        "results/benchmark_multipliers.json",
+        "tests/test_benchmarks.py::test_committed_benchmark_grid_is_current",
+        f"The value is below the range, {own['1']:.2f} against a low end of 0.36, but gets no "
+        "verdict. The range is this repository's derivation, not a number CBO published, and the "
+        "report could not be opened (cbo.gov returned HTTP 403). It is for transfers to "
+        "individuals when the Federal Reserve responds as usual, year 1. The run uses the "
+        "inertial Taylor rule and the surplus-ratio tax rule. The published range with no "
+        "tightening is 0.4 to 2.1; the matching run, with the funds rate held and no offsetting "
+        f"tax rise, gives {peg['1']:.2f}, also below. The Board's equations give transfer "
+        "recipients the same propensity to spend as earners, which keeps the response small. "
+        "Added on 25 December 2026 with its value known.",
+    )
+
+
 def tracking_row() -> dict:
     return row(
         "tracking_invariant",
@@ -304,6 +338,7 @@ def build() -> dict:
         ),
         ramey_row(),
         cbo_row(),
+        transfers_row(),
         tracking_row(),
         april_row(),
     ]
