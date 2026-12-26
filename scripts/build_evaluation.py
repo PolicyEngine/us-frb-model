@@ -142,12 +142,10 @@ def tightening_row(id_, site_key, published, unit, sweep_key, what, extra="") ->
 def unemployment_note() -> str:
     site = load("results/site_numbers.json")
     (start,) = re.findall(r"\((\d{4}Q[1-4])\)", site["source"]["experiment"])
-    ratio = site["lur_peak"]["value"] / LAFORTE_LUR
     r = load("results/unemployment_start_date.json")
     old, new = r["by_start"]["2020Q1"], r["by_start"][start]
     swap = r["counterfactuals"][f"{start}, leo share of 2020Q1"]
     return (
-        f"From {start} unemployment responds {ratio:.2f} times as much as in the Board's run. "
         "Most of the difference between the two start dates comes from one residual employment "
         "series, leo, whose rise offsets part of the job losses: it is "
         f"{100 * old['leo_share_of_lf']:.1f}% of the labour force "
@@ -315,7 +313,7 @@ def build() -> dict:
             "pp, annualised quarterly rate",
             "picxfe_trough",
             "Lowest core PCE inflation",
-            f"On a four-quarter rate the figure is "
+            f"That later run gives, on a four-quarter rate, "
             f"{load('results/site_numbers.json')['core_pce_4q_trough']['value']:.4f}. ",
         ),
         tightening_row(

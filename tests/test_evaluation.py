@@ -128,10 +128,11 @@ def test_tightening_rows_use_the_boards_start_date(rows, id_):
     assert "made with this result known" in r["note"]
 
 
-def test_the_unemployment_note_says_how_much_larger_the_response_is(rows):
+def test_the_unemployment_note_says_how_much_larger_the_later_response_is(rows):
     note = rows["tightening_100bp_unemployment"]["note"]
     ratio = TIGHTENING_RATIOS["tightening_100bp_unemployment"][0]
-    assert f"unemployment responds {ratio:.2f} times as much as in the Board's run" in note
+    assert note.count(f"{ratio:.2f} times the Board's") == 1
+    assert "leo" in note
 
 
 def test_the_vendor_tolerance_is_the_one_the_gate_uses(rows):
