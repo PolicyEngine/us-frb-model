@@ -106,15 +106,15 @@ def pyfrbus_row() -> dict:
 def tightening_row(id_, site_key, published, unit, sweep_key, what, extra="") -> dict:
     site = load("results/site_numbers.json")
     sweep = load("results/inflation_transmission.json")["ping_sweep_fed_pings_settings"]
-    r = site[site_key]
+    hosted = site[site_key]
     (start,) = re.findall(r"\((\d{4}Q[1-4])\)", site["source"]["experiment"])
-    own = sweep["2020Q1"][sweep_key][0]
-    if round(sweep[start][sweep_key][0], 4) != r["value"]:
+    own, own_quarter = sweep["2020Q1"][sweep_key]
+    if round(sweep[start][sweep_key][0], 4) != hosted["value"]:
         raise ValueError(f"{id_}: the policy settings now matter; rewrite the note")
     return row(
         id_,
         "held_out",
-        r["value"],
+        round(own, 4),
         unit,
         benchmark(
             "point",
@@ -122,18 +122,17 @@ def tightening_row(id_, site_key, published, unit, sweep_key, what, extra="") ->
             locator="Figure 2 accessible data table (VAR-based expectations), New Version, 2021:Q4",
             quote=LAFORTE_ROW,
             opened=OPENED,
-            approx=True,
             **LAFORTE,
         ),
-        "results/site_numbers.json",
-        "tests/test_site_numbers.py::test_headline_irf_values",
-        f"{what} after a 100bp funds-rate shock lasting one quarter. The comparison is not like "
-        f"for like, so it gets no verdict: this run starts in {start} and the Board's in 2020Q1. "
-        f"From {start} this model gives {r['value']:.4f} (in {r['quarter']}), "
-        f"{r['value'] / published:.2f} times the Board's. From 2020Q1 it gives {own:.4f}, "
-        f"{own / published:.2f} times the Board's. Even the 2020Q1 run uses today's baseline, not "
-        "the Board's 2018 one. The policy settings also differ from the Board's, but with its "
-        f"pings.prg settings the {start} figure is the same to four decimals. {extra}"
+        "results/inflation_transmission.json",
+        "tests/test_evaluation.py::test_tightening_rows_use_the_boards_start_date",
+        f"{what} after a 100bp funds-rate shock lasting one quarter, started in 2020Q1 with the "
+        f"settings of pings.prg, as in the Board's run. It gives {own:.4f} (in {own_quarter}), "
+        f"{own / published:.2f} times the Board's. One difference is left: the baseline is "
+        "today's, not the Board's 2018 one. Until 26 December 2026 this row used the start date "
+        f"of the site's runs and had no verdict. The change to 2020Q1 was made with this result "
+        f"known. From {start} this model gives {hosted['value']:.4f} (in {hosted['quarter']}), "
+        f"{hosted['value'] / published:.2f} times the Board's. {extra}"
         "The Board's table states no unit; it is read here in the unit of this row. The quote is "
         "the whole table row. The benchmark is the same model, so this tests the implementation "
         "and the baseline, not the economics.",
@@ -143,12 +142,10 @@ def tightening_row(id_, site_key, published, unit, sweep_key, what, extra="") ->
 def unemployment_note() -> str:
     site = load("results/site_numbers.json")
     (start,) = re.findall(r"\((\d{4}Q[1-4])\)", site["source"]["experiment"])
-    ratio = site["lur_peak"]["value"] / LAFORTE_LUR
     r = load("results/unemployment_start_date.json")
     old, new = r["by_start"]["2020Q1"], r["by_start"][start]
     swap = r["counterfactuals"][f"{start}, leo share of 2020Q1"]
     return (
-        f"From {start} unemployment responds {ratio:.2f} times as much as in the Board's run. "
         "Most of the difference between the two start dates comes from one residual employment "
         "series, leo, whose rise offsets part of the job losses: it is "
         f"{100 * old['leo_share_of_lf']:.1f}% of the labour force "
@@ -316,7 +313,7 @@ def build() -> dict:
             "pp, annualised quarterly rate",
             "picxfe_trough",
             "Lowest core PCE inflation",
-            f"On a four-quarter rate the figure is "
+            f"That later run gives, on a four-quarter rate, "
             f"{load('results/site_numbers.json')['core_pce_4q_trough']['value']:.4f}. ",
         ),
         tightening_row(
