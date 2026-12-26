@@ -112,16 +112,20 @@ TIGHTENING_RATIOS = {
 
 
 @pytest.mark.parametrize("id_", TIGHTENING_RATIOS)
-def test_tightening_rows_get_no_verdict_and_state_both_ratios(rows, id_):
-    """The start dates differ, so the rows are not like for like (approx)."""
+def test_tightening_rows_use_the_boards_start_date(rows, id_):
+    """The value is the 2020Q1 run, as in the Board's table; the site's start is in the note."""
     window, board_start = TIGHTENING_RATIOS[id_]
     r = rows[id_]
-    assert r["benchmark"]["approx"] is True
-    assert r["value"] / r["benchmark"]["value"] == pytest.approx(window, abs=0.005)
+    assert r["benchmark"]["approx"] is False
+    assert r["value"] / r["benchmark"]["value"] == pytest.approx(board_start, abs=0.005)
+    sweep = json.loads((REPO / "results" / "inflation_transmission.json").read_text())
+    own = sweep["ping_sweep_fed_pings_settings"]["2020Q1"]
+    assert r["value"] in {round(v[0], 4) for v in own.values() if isinstance(v, list)}
     start = json.loads((REPO / "results" / "cross_validation.json").read_text())["window"][0]
     assert re.search(rf"From {start} this model gives [^,]*, {window:.2f} times", r["note"])
-    assert re.search(rf"From 2020Q1 it gives [^,]*, {board_start:.2f} times", r["note"])
+    assert re.search(rf"It gives [^,]*, {board_start:.2f} times", r["note"])
     assert "not the Board's 2018 one" in r["note"]
+    assert "made with this result known" in r["note"]
 
 
 def test_the_unemployment_note_says_how_much_larger_the_response_is(rows):
