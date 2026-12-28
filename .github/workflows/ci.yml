@@ -86,6 +86,8 @@ jobs:
         run: uv run pytest -q --no-header -rA -m slow tests/test_unemployment_start_date.py
       - name: Gate - why the oil shock depends on the baseline oil price
         run: uv run pytest -q --no-header -rA -m slow tests/test_oil_shock_start_dates.py
+      - name: Report - FRB/US against US history is current (slow)
+        run: uv run pytest -q --no-header -rA -m slow tests/test_historical_tracking.py
       # Opt-in MCE (stacked-time) solve: mcap, wp, mcap+wp and all 100bp shock against
       # committed pyfrbus solutions (< 1e-6; observed 7.1e-10 to 9.7e-9). A few seconds.
       - name: Gate - MCE solve vs committed pyfrbus reference

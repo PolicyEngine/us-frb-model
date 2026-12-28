@@ -823,6 +823,15 @@ gate. The residuals are computed under VAR expectations with the expectation
 terms at their data values, and no cause is assigned to the 2026Q1 residual
 here.
 
+## FRB/US against 50 years of US history (report, not a gate)
+
+Tests 1 and 2 cannot show whether the Board's equations are right.
+`scripts/historical_tracking.py` solves the model eight quarters ahead from 199
+past quarters and compares it with what happened and with two simple rules. It
+beats them clearly on the 10-year yield only. It is ahead on core inflation but
+not clearly, and no better on GDP growth or unemployment. It is not a forecast
+test: see [docs/historical-tracking.md](docs/historical-tracking.md).
+
 ## Test 5 — model-consistent expectations (opt-in) against pyfrbus and Laforte (2018)
 
 `Frbus(path, mce=...)` swaps in the `<mce_equation>` variants of the selected

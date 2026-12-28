@@ -40,3 +40,30 @@ the realised path of the funds rate, oil, foreign demand and tax rules. So a
 win is weak evidence for the equations. A loss is stronger evidence against
 them. The second simple rule is also fitted on all start dates, to share the
 first of these advantages.
+
+## What it shows
+
+Run on 28 December 2026, 199 start dates (1975Q1 to 2024Q3). Every cell is in
+[results/historical_tracking.md](../results/historical_tracking.md). Main run,
+all start dates, error relative to the naive rule (below 1 is better):
+
+| Variable | 4 quarters | 8 quarters |
+|---|---|---|
+| 10-year Treasury yield | 0.71, better | 0.55, better |
+| Core PCE inflation | 0.78, no clear difference | 0.83, no clear difference |
+| Unemployment rate | 1.06, no clear difference | 1.20, no clear difference |
+| Real GDP growth | 1.01, no clear difference | 1.25, no clear difference |
+
+- **Interest rates are tracked well**, but the run is told the funds rate.
+- **GDP and unemployment are not tracked better than by the simple rules**, even
+  with the advantages listed above. Over eight quarters growth is 1.1 points a
+  year too high on average, and it is significantly worse than the regression.
+- **Carrying recent residuals forward (second run) makes GDP and unemployment
+  worse**, clearly so over eight quarters.
+- One start date, 2020Q3, does not solve in either run and is left out.
+- Leaving out start dates in the Covid sample breaks the series in two; the
+  test's correction for overlapping horizons ignores that.
+
+These are properties of the Board's equations, not of this package: with the
+realised residuals the same set-up returns history to 1e-6. Changing the
+equations to fit better would make it a different model.
